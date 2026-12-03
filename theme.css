@@ -1,0 +1,35 @@
+/* EduSow shared dark theme */
+:root{color-scheme:light}
+html.edu-dark{color-scheme:dark;--edu-bg:#0b1220;--edu-surface:#111c2e;--edu-surface-2:#17243a;--edu-text:#e5edf8;--edu-muted:#a8b6ca;--edu-border:#2b3b53;--edu-blue:#60a5fa}
+html.edu-dark body{background:var(--edu-bg)!important;color:var(--edu-text)!important}
+html.edu-dark body *{border-color:var(--edu-border)}
+html.edu-dark header,html.edu-dark nav,html.edu-dark footer,html.edu-dark aside,
+html.edu-dark section,html.edu-dark article,html.edu-dark main,
+html.edu-dark .card,html.edu-dark .panel,html.edu-dark .container,
+html.edu-dark .modal,html.edu-dark .dropdown-menu,html.edu-dark .tool-card,
+html.edu-dark .toolkit-card,html.edu-dark .feature-card,html.edu-dark .content-box,
+html.edu-dark .box,html.edu-dark .stat-card,html.edu-dark .subject-card{
+  background-color:var(--edu-surface)!important;color:var(--edu-text)!important;border-color:var(--edu-border)!important
+}
+html.edu-dark [style*="background:#fff"],html.edu-dark [style*="background: #fff"],
+html.edu-dark [style*="background:white"],html.edu-dark [style*="background: white"],
+html.edu-dark [style*="background-color:#fff"],html.edu-dark [style*="background-color: #fff"],
+html.edu-dark [style*="background-color:white"],html.edu-dark [style*="background-color: white"],
+html.edu-dark [style*="background: rgb(255"]{background-color:var(--edu-surface)!important;color:var(--edu-text)!important}
+html.edu-dark h1,html.edu-dark h2,html.edu-dark h3,html.edu-dark h4,html.edu-dark h5,
+html.edu-dark p,html.edu-dark li,html.edu-dark label,html.edu-dark strong,html.edu-dark b,
+html.edu-dark span,html.edu-dark small,html.edu-dark td,html.edu-dark th,
+html.edu-dark div{color:inherit}
+html.edu-dark .muted,html.edu-dark .small,html.edu-dark .subtitle,html.edu-dark .description,
+html.edu-dark .text-muted{color:var(--edu-muted)!important}
+html.edu-dark a{color:#93c5fd}
+html.edu-dark input,html.edu-dark textarea,html.edu-dark select,
+html.edu-dark option{background:#0d1728!important;color:var(--edu-text)!important;border-color:var(--edu-border)!important}
+html.edu-dark button:not(.edu-theme-toggle),html.edu-dark .button{border-color:var(--edu-border)}
+html.edu-dark table,html.edu-dark th,html.edu-dark td{border-color:var(--edu-border)!important}
+html.edu-dark pre,html.edu-dark code{background:#0d1728!important;color:#dbeafe!important}
+html.edu-dark img,html.edu-dark video,html.edu-dark canvas,html.edu-dark svg{filter:none}
+html.edu-dark .edu-theme-toggle{background:#e2e8f0!important;color:#0f172a!important;border:1px solid #94a3b8!important}
+.edu-theme-toggle{position:fixed;right:16px;bottom:16px;z-index:2147483000;border:1px solid #cbd5e1;border-radius:999px;padding:11px 16px;background:#172033;color:#fff;font:600 13px/1.2 system-ui,sans-serif;box-shadow:0 4px 18px #0002;cursor:pointer}
+.edu-theme-toggle:focus-visible{outline:3px solid #60a5fa;outline-offset:3px}
+@media(max-width:480px){.edu-theme-toggle{right:12px;bottom:12px;padding:10px 13px;font-size:12px}}
