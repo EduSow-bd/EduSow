@@ -1,6 +1,7 @@
 (function(){
   "use strict";
   var KEY = "edusow-theme";
+  var originalStyles = new WeakMap();
   var isHomePage = window.location.pathname === "/" || /\\/index\\.html$/i.test(window.location.pathname);
 
   function apply(dark){
@@ -45,6 +46,14 @@
       var alpha = cs.backgroundColor;
       var light = isLightColor(alpha) || hasLightGradient(cs.backgroundImage);
       if(light){
+        if(!originalStyles.has(el)){
+          originalStyles.set(el,{
+            backgroundColor:[el.style.getPropertyValue("background-color"),el.style.getPropertyPriority("background-color")],
+            backgroundImage:[el.style.getPropertyValue("background-image"),el.style.getPropertyPriority("background-image")],
+            color:[el.style.getPropertyValue("color"),el.style.getPropertyPriority("color")],
+            borderColor:[el.style.getPropertyValue("border-color"),el.style.getPropertyPriority("border-color")]
+          });
+        }
         el.setAttribute("data-edu-dark-surface","true");
         el.style.setProperty("background-color","#142238","important");
         el.style.setProperty("background-image","none","important");
@@ -56,10 +65,16 @@
 
   function restoreSurfaces(){
     document.querySelectorAll('[data-edu-dark-surface="true"]').forEach(function(el){
-      el.style.removeProperty("background-color");
-      el.style.removeProperty("background-image");
-      el.style.removeProperty("color");
-      el.style.removeProperty("border-color");
+      var saved=originalStyles.get(el);
+      if(saved){
+        ["backgroundColor","backgroundImage","color","borderColor"].forEach(function(key){
+          var prop=key.replace(/[A-Z]/g,function(x){return "-"+x.toLowerCase();});
+          var pair=saved[key];
+          if(pair[0]) el.style.setProperty(prop,pair[0],pair[1]);
+          else el.style.removeProperty(prop);
+        });
+        originalStyles.delete(el);
+      }
       el.removeAttribute("data-edu-dark-surface");
     });
   }
