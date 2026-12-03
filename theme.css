@@ -1,35 +1,98 @@
-/* EduSow shared dark theme */
+/* EduSow shared dark theme — readable text and layered surfaces */
 :root{color-scheme:light}
-html.edu-dark{color-scheme:dark;--edu-bg:#0b1220;--edu-surface:#111c2e;--edu-surface-2:#17243a;--edu-text:#e5edf8;--edu-muted:#a8b6ca;--edu-border:#2b3b53;--edu-blue:#60a5fa}
-html.edu-dark body{background:var(--edu-bg)!important;color:var(--edu-text)!important}
+html.edu-dark{
+  color-scheme:dark;
+  --edu-bg:#0b1424;
+  --edu-surface:#142238;
+  --edu-surface-2:#1b2d46;
+  --edu-text:#e7eef9;
+  --edu-muted:#bdcbe0;
+  --edu-border:#344963;
+  --edu-blue:#60a5fa;
+}
+
+/* Page background and the main/front content layer */
+html.edu-dark body{
+  background:#0b1424!important;
+  color:var(--edu-text)!important;
+}
 html.edu-dark body *{border-color:var(--edu-border)}
 html.edu-dark header,html.edu-dark nav,html.edu-dark footer,html.edu-dark aside,
-html.edu-dark section,html.edu-dark article,html.edu-dark main,
+html.edu-dark main,html.edu-dark section,html.edu-dark article,
 html.edu-dark .card,html.edu-dark .panel,html.edu-dark .container,
 html.edu-dark .modal,html.edu-dark .dropdown-menu,html.edu-dark .tool-card,
 html.edu-dark .toolkit-card,html.edu-dark .feature-card,html.edu-dark .content-box,
-html.edu-dark .box,html.edu-dark .stat-card,html.edu-dark .subject-card{
-  background-color:var(--edu-surface)!important;color:var(--edu-text)!important;border-color:var(--edu-border)!important
+html.edu-dark .box,html.edu-dark .stat-card,html.edu-dark .subject-card,
+html.edu-dark .auth-box,html.edu-dark .materials-box,html.edu-dark .generator-box,
+html.edu-dark .quiz-box,html.edu-dark .flashcard-box,html.edu-dark .timer-box,
+html.edu-dark .file-item,html.edu-dark .quiz-question,html.edu-dark .study-stat-card,
+html.edu-dark .study-history-box,html.edu-dark .study-tracker-box{
+  background-color:var(--edu-surface)!important;
+  color:var(--edu-text)!important;
+  border-color:var(--edu-border)!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.16);
 }
+
+/* Replace light inline surfaces, including pale-blue/white nested cards */
 html.edu-dark [style*="background:#fff"],html.edu-dark [style*="background: #fff"],
 html.edu-dark [style*="background:white"],html.edu-dark [style*="background: white"],
 html.edu-dark [style*="background-color:#fff"],html.edu-dark [style*="background-color: #fff"],
 html.edu-dark [style*="background-color:white"],html.edu-dark [style*="background-color: white"],
-html.edu-dark [style*="background: rgb(255"]{background-color:var(--edu-surface)!important;color:var(--edu-text)!important}
-html.edu-dark h1,html.edu-dark h2,html.edu-dark h3,html.edu-dark h4,html.edu-dark h5,
-html.edu-dark p,html.edu-dark li,html.edu-dark label,html.edu-dark strong,html.edu-dark b,
-html.edu-dark span,html.edu-dark small,html.edu-dark td,html.edu-dark th,
-html.edu-dark div{color:inherit}
-html.edu-dark .muted,html.edu-dark .small,html.edu-dark .subtitle,html.edu-dark .description,
-html.edu-dark .text-muted{color:var(--edu-muted)!important}
-html.edu-dark a{color:#93c5fd}
+html.edu-dark [style*="background: rgb(255"],html.edu-dark [style*="background-color: rgb(255"],
+html.edu-dark .file-picker,html.edu-dark .ai-info,html.edu-dark .quiz-question-viewport,
+html.edu-dark .quiz-option,html.edu-dark .flashcard,html.edu-dark .study-mode-btn{
+  background:var(--edu-surface-2)!important;
+  color:var(--edu-text)!important;
+  border-color:var(--edu-border)!important;
+}
+
+/* Explicit readable foregrounds: fixes pale/white text on the content panels */
+html.edu-dark body :is(p,li,label,strong,b,span,small,td,th,h2,h3,h4,h5,h6,legend){
+  color:var(--edu-text)!important;
+}
+html.edu-dark body :is(.muted,.small,.subtitle,.description,.text-muted,.study-intro,
+.study-timer-hint,.study-status,.study-stat-card p,.study-stat-card small){
+  color:var(--edu-muted)!important;
+}
+html.edu-dark a{color:#93c5fd!important}
 html.edu-dark input,html.edu-dark textarea,html.edu-dark select,
-html.edu-dark option{background:#0d1728!important;color:var(--edu-text)!important;border-color:var(--edu-border)!important}
-html.edu-dark button:not(.edu-theme-toggle),html.edu-dark .button{border-color:var(--edu-border)}
+html.edu-dark option{
+  background:#0d1a2c!important;
+  color:var(--edu-text)!important;
+  border-color:var(--edu-border)!important;
+}
 html.edu-dark table,html.edu-dark th,html.edu-dark td{border-color:var(--edu-border)!important}
-html.edu-dark pre,html.edu-dark code{background:#0d1728!important;color:#dbeafe!important}
+html.edu-dark pre,html.edu-dark code{background:#0d1a2c!important;color:#dbeafe!important}
 html.edu-dark img,html.edu-dark video,html.edu-dark canvas,html.edu-dark svg{filter:none}
-html.edu-dark .edu-theme-toggle{background:#e2e8f0!important;color:#0f172a!important;border:1px solid #94a3b8!important}
-.edu-theme-toggle{position:fixed;right:16px;bottom:16px;z-index:2147483000;border:1px solid #cbd5e1;border-radius:999px;padding:11px 16px;background:#172033;color:#fff;font:600 13px/1.2 system-ui,sans-serif;box-shadow:0 4px 18px #0002;cursor:pointer}
+
+/* In dark mode, buttons use a white surface with EduSow blue text */
+html.edu-dark button:not(.edu-theme-toggle),
+html.edu-dark .button,
+html.edu-dark .choose-file-btn,
+html.edu-dark .study-controls button,
+html.edu-dark .study-clear-btn{
+  background:#f8fbff!important;
+  color:#2563eb!important;
+  border:1px solid #c7dafa!important;
+  box-shadow:0 4px 14px rgba(0,0,0,.16);
+}
+html.edu-dark button:not(.edu-theme-toggle) *,
+html.edu-dark .button *,
+html.edu-dark .choose-file-btn *{color:#2563eb!important}
+html.edu-dark button:disabled{opacity:.58}
+html.edu-dark .edu-theme-toggle{
+  background:#f8fbff!important;
+  color:#2563eb!important;
+  border:1px solid #c7dafa!important;
+}
+
+.edu-theme-toggle{
+  position:fixed;right:16px;bottom:16px;z-index:2147483000;
+  border:1px solid #cbd5e1;border-radius:999px;padding:11px 16px;
+  background:#172033;color:#fff;font:600 13px/1.2 system-ui,sans-serif;
+  box-shadow:0 4px 18px #0002;cursor:pointer
+}
 .edu-theme-toggle:focus-visible{outline:3px solid #60a5fa;outline-offset:3px}
-@media(max-width:480px){.edu-theme-toggle{right:12px;bottom:12px;padding:10px 13px;font-size:12px}}
+@media(max-width:480px){
+  .edu-theme-toggle{right:12px;bottom:12px;padding:10px 13px;font-size:12px}
+}
