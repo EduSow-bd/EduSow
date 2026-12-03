@@ -53,7 +53,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
 <section class="hero">
  <span class="eyebrow">Your learning intelligence system</span>
  <h1>My Learning Dashboard</h1>
- <p class="sub">See what you've practiced, find topics that need attention and decide what to study next. Your learning records stay private to this browser-based student session.</p>
+ <p class="sub">See what you've practiced, find topics that need attention and decide what to study next. Your PDFs and learning records are stored privately with your EduSow student session. Return using the same browser profile.</p>
 </section>
 <div id="status" role="status" aria-live="polite">Connecting to your private student learning space…</div>
 <section class="grid" aria-label="Learning summary">
@@ -101,12 +101,6 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
  </div>
 </section>
 
-<section class="card section" id="studyContextSection">
- <div class="section-head"><h2>Your study context</h2><span class="small">Used to organize future quiz results</span></div>
- <div class="context-grid"><label class="small">Subject<input id="contextSubject" maxlength="80" placeholder="e.g. Mathematics"></label><label class="small">Current topic<input id="contextTopic" maxlength="160" placeholder="e.g. Fractions"></label></div>
- <button id="saveContext" class="secondary" type="button">Save study context</button>
- <span id="contextStatus" class="small" aria-live="polite"></span>
-</section>
 <section class="card coach section">
  <div class="section-head"><div><span class="eyebrow">Personal AI Learning Coach</span><h2>What should I work on next?</h2></div><span class="pill">Uses your recorded progress</span></div>
  <p class="small">Ask for a recommendation, or leave the box empty for a review of your learning activity. The coach uses the learning records shown on this page.</p>
@@ -188,12 +182,7 @@ async function refresh(){
  try{const data=await window.EduSowLearning.loadDashboard();render(data);status("Your private learning records are up to date.",false);}
  catch(error){console.error(error);status(error.message||"Could not load your learning records. Please reload and try again.",true);}
 }
-$("saveContext").addEventListener("click",function(){
- const subject=$("contextSubject").value.trim()||"General";
- const topic=$("contextTopic").value.trim()||"Uncategorized";
- try{localStorage.setItem("edusowLearningSubject",subject);localStorage.setItem("edusowLearningTopic",topic);$("contextStatus").textContent="Saved. Future quiz attempts will use this subject and topic.";}
- catch(_){$("contextStatus").textContent="This browser could not save the study context.";}
-});
+
 $("askCoach").addEventListener("click",async function(){
  const button=$("askCoach"),answer=$("coachAnswer");
  button.disabled=true;button.textContent="Reviewing your progress…";answer.hidden=false;answer.textContent="Your learning coach is reviewing the records available in this dashboard.";
@@ -214,10 +203,7 @@ $("mistakesList").addEventListener("click",async function(event){
  try{await window.EduSowLearning.updateMistakeStatus(button.dataset.mistake,button.dataset.status);await refresh();}
  catch(error){status(error.message||"Could not update this mistake.",true);button.disabled=false;}
 });
-try{
- const subject=localStorage.getItem("edusowLearningSubject");const topic=localStorage.getItem("edusowLearningTopic");
- if(subject)$("contextSubject").value=subject;if(topic)$("contextTopic").value=topic;
-}catch(_){}
+
 refresh();
 })();
 </script>
@@ -233,7 +219,7 @@ async function initPdfLearningSubjects(){
  function parsePages(text,max){const set=new Set();if(!text.trim())throw new Error("Enter page numbers or ranges, such as 1-10, 15.");for(const part of text.split(",")){const m=part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);if(!m)throw new Error("Invalid page range: "+part);const a=Number(m[1]),b=Number(m[2]||m[1]);if(a<1||b<a||b>max)throw new Error("Page ranges must be between 1 and "+max+".");for(let n=a;n<=b;n++)set.add(n);}return [...set].sort((a,b)=>a-b);}
  function toRanges(pages){const p=[...new Set(pages)].sort((a,b)=>a-b);if(!p.length)return "";const out=[];let a=p[0],b=p[0];for(let i=1;i<p.length;i++){if(p[i]===b+1)b=p[i];else{out.push(a===b?String(a):a+"-"+b);a=b=p[i];}}out.push(a===b?String(a):a+"-"+b);return out.join(", ");}
  async function refreshSubjects(){subjects=await api.listLearningSubjects();$("subjectList").innerHTML=subjects.length?subjects.map(s=>'<div class="topic-row"><div style="flex:1;min-width:0"><strong>'+esc(s.name)+'</strong><div class="small">'+esc(s.file_name)+' · '+s.page_count+' pages</div></div><button class="secondary" type="button" data-subject="'+s.id+'">View statistics</button></div>').join(""):'<div class="empty">No PDFs yet. Upload your first study PDF above.</div>';}
- async function showSubject(id){selected=subjects.find(s=>s.id===id);if(!selected)return;$("subjectDetail").hidden=false;$("subjectDetailName").textContent=selected.name;$("subjectDetailMeta").textContent=selected.file_name+" · "+selected.page_count+" pages";$("studySubjectLink").href="index.html?learningSubject="+encodeURIComponent(selected.id);const active=api.getActiveSubjectContext();$("subjectPageRange").value=active&&active.id===selected.id?toRanges(active.pageRanges):"";stats=await api.getLearningSubjectStats(selected);const values=[["Quiz",stats.quizCoverage,stats.quizPages,"subjectQuizCoverage","subjectQuizMeter","subjectQuizCount"],["Flash",stats.flashcardCoverage,stats.flashcardPages,"subjectFlashCoverage","subjectFlashMeter","subjectFlashCount"],["Explain",stats.explanationCoverage,stats.explanationPages,"subjectExplainCoverage","subjectExplainMeter","subjectExplainCount"]];values.forEach(v=>{$(v[3]).textContent=v[1]+"%";$(v[4]).style.width=v[1]+"%";$(v[5]).textContent=v[2]+" / "+selected.page_count+" pages covered";});$("subjectQuizMastery").textContent=stats.quizCount?stats.quizMastery+"%":"—";$("subjectStudyTime").textContent=Math.floor(stats.totalSeconds/3600)+"h "+Math.floor(stats.totalSeconds%3600/60)+"m";$("subjectActivityCounts").textContent=stats.quizCount+" quizzes · "+stats.flashcardCount+" flashcard sets · "+stats.explanationCount+" explanations";$("subjectRecentActivity").innerHTML=stats.events.slice(0,8).map(e=>'<div class="activity-row"><span>'+esc(e.title)+' · '+esc(e.event_type.replace("_"," "))+'</span><span>'+new Date(e.occurred_at).toLocaleDateString()+'</span></div>').join("")||"No activity yet. Open Study Tools and practise this PDF.";}
+ async function showSubject(id){selected=subjects.find(s=>s.id===id);if(!selected)return;$("subjectDetail").hidden=false;$("subjectDetailName").textContent=selected.name;$("subjectDetailMeta").textContent=selected.file_name+" · "+selected.page_count+" pages";$("studySubjectLink").href="index.html?learningSubject="+encodeURIComponent(selected.id);const active=api.getActiveSubjectContext();$("subjectPageRange").value=active&&active.id===selected.id?toRanges(active.pageRanges):"1-"+selected.page_count;stats=await api.getLearningSubjectStats(selected);const values=[["Quiz",stats.quizCoverage,stats.quizPages,"subjectQuizCoverage","subjectQuizMeter","subjectQuizCount"],["Flash",stats.flashcardCoverage,stats.flashcardPages,"subjectFlashCoverage","subjectFlashMeter","subjectFlashCount"],["Explain",stats.explanationCoverage,stats.explanationPages,"subjectExplainCoverage","subjectExplainMeter","subjectExplainCount"]];values.forEach(v=>{$(v[3]).textContent=v[1]+"%";$(v[4]).style.width=v[1]+"%";$(v[5]).textContent=v[2]+" / "+selected.page_count+" pages covered";});$("subjectQuizMastery").textContent=stats.quizCount?stats.quizMastery+"%":"—";$("subjectStudyTime").textContent=Math.floor(stats.totalSeconds/3600)+"h "+Math.floor(stats.totalSeconds%3600/60)+"m";$("subjectActivityCounts").textContent=stats.quizCount+" quizzes · "+stats.flashcardCount+" flashcard sets · "+stats.explanationCount+" explanations";$("subjectRecentActivity").innerHTML=stats.events.slice(0,8).map(e=>'<div class="activity-row"><span>'+esc(e.title)+' · '+esc(e.event_type.replace("_"," "))+'</span><span>'+new Date(e.occurred_at).toLocaleDateString()+'</span></div>').join("")||"No activity yet. Open Study Tools and practise this PDF.";}
  $("uploadSubjectButton").addEventListener("click",async()=>{const file=$("subjectPdfInput").files[0],name=$("subjectNameInput").value.trim();if(!file){$("subjectUploadStatus").textContent="Choose a PDF first.";return;}if(!name){$("subjectUploadStatus").textContent="Give this subject a name first.";return;}const btn=$("uploadSubjectButton");btn.disabled=true;$("subjectUploadStatus").textContent="Reading PDF and uploading securely…";try{if(!window.pdfjsLib)throw new Error("PDF reader did not load. Refresh and try again.");pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;const subject=await api.uploadLearningSubject(file,name,pdf.numPages);$("subjectUploadStatus").textContent="PDF uploaded successfully."; $("subjectPdfInput").value="";$("subjectNameInput").value="";await refreshSubjects();await showSubject(subject.id);}catch(e){$("subjectUploadStatus").textContent=e.message||"Upload failed.";}finally{btn.disabled=false;}});
  $("subjectList").addEventListener("click",async e=>{const b=e.target.closest("button[data-subject]");if(!b)return;try{await showSubject(b.dataset.subject);}catch(err){$("subjectUploadStatus").textContent=err.message;}});
  $("closeSubjectDetail").addEventListener("click",()=>$("subjectDetail").hidden=true);
