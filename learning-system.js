@@ -122,10 +122,13 @@
     const maxScore = Math.max(1, Number(payload.maxScore) || questions.length || 1);
     const title = safeText(payload.title, 200, "Practice quiz");
 
+    const activeSubject = getActiveSubjectContext();
+    const pageRanges = activeSubject && Array.isArray(activeSubject.pageRanges) ? activeSubject.pageRanges : [];
     const event = {
       user_id: userId,
       event_type: "quiz_attempt",
-      subject: subject,
+      subject_document_id: activeSubject ? activeSubject.id : null,
+      subject: activeSubject ? activeSubject.name : subject,
       topic: topic,
       title: title,
       score: score,
@@ -133,7 +136,8 @@
       details: {
         percentage: Math.round((score / maxScore) * 100),
         question_count: questions.length,
-        source: source
+        source: source,
+        page_ranges: pageRanges
       }
     };
 
