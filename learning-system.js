@@ -70,7 +70,7 @@
         heading: "Start building your learning path",
         explanation: "Complete a quiz and EduSow will use your results to identify topics that need attention.",
         steps: [
-          { title: "Choose your subject and topic", detail: "Set your study context so your next quiz is organised correctly.", label: "Upload a study PDF", href: "#pdfSubjectsSection" },
+          { title: "Choose your subject and topic", detail: "Upload a PDF, name the subject and track your progress page by page.", label: "Upload a study PDF", href: "#pdfSubjectsSection" },
           { title: "Take a short practice quiz", detail: "Your answers help EduSow understand what you already know.", label: "Create a quiz", href: "index.html#materials" },
           { title: "Return to see your recommendations", detail: "Your learning path updates when new quiz results are recorded.", label: "View progress", href: "#topicsSection" }
         ]
