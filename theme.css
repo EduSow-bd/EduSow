@@ -72,3 +72,16 @@ html.edu-dark .edu-theme-toggle{
 @media(max-width:480px){
   .edu-theme-toggle{right:12px;bottom:12px;padding:10px 13px;font-size:12px}
 }
+
+/* My Learning Dashboard — featured homepage entry, without changing toolkit order. */
+.learning-dashboard-promo{width:min(1120px,90%);margin:8px auto 22px}
+.learning-dashboard-promo-link{display:flex;align-items:center;gap:18px;padding:20px 24px;border:1px solid #93c5fd;border-radius:18px;background:linear-gradient(110deg,#eff6ff 0%,#f8fbff 62%,#ecfeff 100%);box-shadow:0 10px 28px rgba(37,99,235,.09);text-decoration:none;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.learning-dashboard-promo-link:hover{transform:translateY(-2px);border-color:#3b82f6;box-shadow:0 14px 32px rgba(37,99,235,.13)}
+.learning-dashboard-promo-icon{display:grid;place-items:center;flex:0 0 52px;width:52px;height:52px;border-radius:15px;background:#dbeafe;font-size:27px}
+.learning-dashboard-promo-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.learning-dashboard-promo-kicker{color:#1d4ed8;font-size:10px;font-weight:850;letter-spacing:1.1px}
+.learning-dashboard-promo-copy strong{color:#172554;font-size:clamp(18px,2.5vw,23px);line-height:1.25}
+.learning-dashboard-promo-copy>span:last-child{color:#52627a;font-size:13px;line-height:1.5}
+.learning-dashboard-promo-cta{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;padding:11px 15px;border-radius:11px;background:#2563eb;color:#fff;font-size:13px;font-weight:800}
+@media(max-width:620px){.learning-dashboard-promo{width:92%;margin:4px auto 16px}.learning-dashboard-promo-link{align-items:flex-start;gap:12px;padding:16px;flex-wrap:wrap}.learning-dashboard-promo-icon{width:44px;height:44px;flex-basis:44px;font-size:23px}.learning-dashboard-promo-copy{flex-basis:calc(100% - 60px)}.learning-dashboard-promo-copy>span:last-child{font-size:12px}.learning-dashboard-promo-cta{margin-left:56px}}
+
