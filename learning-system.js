@@ -338,6 +338,8 @@
   function setActiveSubjectContext(subject, pageRanges) {
     if (!subject || !subject.id) {
       localStorage.removeItem("edusowActiveLearningSubject");
+      localStorage.removeItem("edusowLearningSubject");
+      localStorage.removeItem("edusowLearningTopic");
       return;
     }
     const pages = Array.isArray(pageRanges) ? [...new Set(pageRanges.map(Number).filter(n => Number.isInteger(n) && n > 0))].sort((a,b)=>a-b) : [];
@@ -409,13 +411,13 @@
     const events=result.data||[];
     const sets={quiz:new Set(),flashcards:new Set(),explanation:new Set()};
     const names={quiz:"quiz_attempt",flashcards:"flashcard_review",explanation:"lesson_completed"};
-    let totalSeconds=0,quizCount=0,flashcardCount=0,explanationCount=0,quizScore=0,quizMax=0;
+    let totalSeconds=0,quizCount=0,flashcardCount=0,flashcardCardCount=0,explanationCount=0,quizScore=0,quizMax=0;
     events.forEach(event=>{
       const type=Object.keys(names).find(k=>names[k]===event.event_type);
       if(type){
         (event.details?.page_ranges||[]).forEach(p=>{const n=Number(p);if(Number.isInteger(n)&&n>0&&n<=subject.page_count)sets[type].add(n);});
         if(type==="quiz"){quizCount++;quizScore+=Number(event.score)||0;quizMax+=Number(event.max_score)||0;}
-        if(type==="flashcards")flashcardCount++;
+        if(type==="flashcards"){flashcardCount++;flashcardCardCount+=Number(event.details?.card_count)||0;}
         if(type==="explanation")explanationCount++;
       }
       if(event.event_type==="study_session") totalSeconds+=Number(event.duration_seconds)||0;
@@ -423,7 +425,7 @@
     const pct=set=>subject.page_count?Math.round(set.size/subject.page_count*100):0;
     return {events,quizPages:sets.quiz.size,flashcardPages:sets.flashcards.size,explanationPages:sets.explanation.size,
       quizCoverage:pct(sets.quiz),flashcardCoverage:pct(sets.flashcards),explanationCoverage:pct(sets.explanation),
-      totalSeconds,quizCount,flashcardCount,explanationCount,quizMastery:quizMax?Math.round(quizScore/quizMax*100):0};
+      totalSeconds,quizCount,flashcardCount,flashcardCardCount,explanationCount,quizMastery:quizMax?Math.round(quizScore/quizMax*100):0};
   }
 
 
@@ -466,7 +468,7 @@
       duration_seconds:Math.max(0,Math.min(86400,Math.floor(Number(payload?.durationSeconds)||0)))||null,
       score:payload?.score==null?null:Math.max(0,Number(payload.score)||0),
       max_score:payload?.maxScore==null?null:Math.max(1,Number(payload.maxScore)||1),
-      details:{page_ranges:[...new Set(pages.map(Number).filter(n=>Number.isInteger(n)&&n>0))],source:"Learning Dashboard"}
+      details:{page_ranges:[...new Set(pages.map(Number).filter(n=>Number.isInteger(n)&&n>0))],card_count:Math.max(0,Math.floor(Number(payload?.cardCount)||0)),source:"EduSow Learning Dashboard"}
     };
     const result=await client.from("learning_events").insert(row).select("id").single();
     if(result.error) throw result.error;
