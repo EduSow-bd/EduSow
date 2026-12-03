@@ -226,14 +226,16 @@
     const context = getStudyContext();
     const durationSeconds = Math.max(0, Math.min(86400, Math.floor(Number(payload.durationSeconds) || 0)));
     if (durationSeconds < 1) return null;
+    const activeSubject = getActiveSubjectContext();
     const result = await client.from("learning_events").insert({
       user_id: auth.data.user.id,
       event_type: "study_session",
-      subject: safeText(payload.subject, 80, context.subject),
+      subject_document_id: activeSubject ? activeSubject.id : null,
+      subject: activeSubject ? activeSubject.name : safeText(payload.subject, 80, context.subject),
       topic: safeText(payload.topic, 160, context.topic),
       title: safeText(payload.title, 200, "Study session"),
       duration_seconds: durationSeconds,
-      details: { source: "EduSow Pomodoro / Study Tracker" }
+      details: { source: "EduSow Pomodoro / Study Tracker", page_ranges: activeSubject ? activeSubject.pageRanges : [] }
     }).select("id").single();
     if (result.error) throw result.error;
     return result.data.id;
