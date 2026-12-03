@@ -1,226 +1,74 @@
-/* EduSow shared dark theme — readable text and layered surfaces */
+/* EduSow: fully dark mode. Only text and the official logo stay light. */
 :root{color-scheme:light}
 html.edu-dark{
   color-scheme:dark;
   --edu-bg:#0b1424;
-  --edu-surface:#142238;
-  --edu-surface-2:#1b2d46;
-  --edu-text:#e7eef9;
-  --edu-muted:#bdcbe0;
-  --edu-border:#344963;
-  --edu-blue:#60a5fa;
+  --edu-surface:#0f1c2e;
+  --edu-border:#263a54;
+  --edu-text:#f1f5fb;
 }
-
-/* Page background and the main/front content layer */
+html.edu-dark,
+html.edu-dark body,
+html.edu-dark body *{
+  background-color:#0b1424!important;
+  background-image:none!important;
+  color:#f1f5fb!important;
+  border-color:#263a54!important;
+  box-shadow:none!important;
+}
 html.edu-dark body{
   background:#0b1424!important;
-  color:var(--edu-text)!important;
+  color:#f1f5fb!important;
 }
-html.edu-dark body *{border-color:var(--edu-border)}
-html.edu-dark header,html.edu-dark nav,html.edu-dark footer,html.edu-dark aside,
-html.edu-dark main,html.edu-dark section,html.edu-dark article,
-html.edu-dark .card,html.edu-dark .panel,html.edu-dark .container,
-html.edu-dark .modal,html.edu-dark .dropdown-menu,html.edu-dark .tool-card,
-html.edu-dark .toolkit-card,html.edu-dark .feature-card,html.edu-dark .content-box,
-html.edu-dark .box,html.edu-dark .stat-card,html.edu-dark .subject-card,
-html.edu-dark .auth-box,html.edu-dark .materials-box,html.edu-dark .generator-box,
-html.edu-dark .quiz-box,html.edu-dark .flashcard-box,html.edu-dark .timer-box,
-html.edu-dark .file-item,html.edu-dark .quiz-question,html.edu-dark .study-stat-card,
-html.edu-dark .study-history-box,html.edu-dark .study-tracker-box{
-  background-color:var(--edu-surface)!important;
-  color:var(--edu-text)!important;
-  border-color:var(--edu-border)!important;
-  box-shadow:0 8px 24px rgba(0,0,0,.16);
+html.edu-dark body *::before,
+html.edu-dark body *::after{
+  background-color:#0b1424!important;
+  background-image:none!important;
+  box-shadow:none!important;
 }
-
-/* Replace light inline surfaces, including pale-blue/white nested cards */
-html.edu-dark [style*="background:#fff"],html.edu-dark [style*="background: #fff"],
-html.edu-dark [style*="background:white"],html.edu-dark [style*="background: white"],
-html.edu-dark [style*="background-color:#fff"],html.edu-dark [style*="background-color: #fff"],
-html.edu-dark [style*="background-color:white"],html.edu-dark [style*="background-color: white"],
-html.edu-dark [style*="background: rgb(255"],html.edu-dark [style*="background-color: rgb(255"],
-html.edu-dark .file-picker,html.edu-dark .ai-info,html.edu-dark .quiz-question-viewport,
-html.edu-dark .quiz-option,html.edu-dark .flashcard,html.edu-dark .study-mode-btn{
-  background:var(--edu-surface-2)!important;
-  color:var(--edu-text)!important;
-  border-color:var(--edu-border)!important;
+html.edu-dark :is(header,nav,footer,main,section,article,aside,div,form,fieldset,table,thead,tbody,tr,td,th,ul,ol,li){
+  background-color:#0b1424!important;
 }
-
-/* Explicit readable foregrounds: fixes pale/white text on the content panels */
-html.edu-dark body :is(p,li,label,strong,b,span,small,td,th,h2,h3,h4,h5,h6,legend){
-  color:var(--edu-text)!important;
+html.edu-dark :is(button,.button,a.button,input,select,textarea,option,[role="button"],.choose-file-btn){
+  background:#101d30!important;
+  color:#f1f5fb!important;
+  border:1px solid #263a54!important;
 }
-html.edu-dark body :is(.muted,.small,.subtitle,.description,.text-muted,.study-intro,
-.study-timer-hint,.study-status,.study-stat-card p,.study-stat-card small){
-  color:var(--edu-muted)!important;
+html.edu-dark input::placeholder,
+html.edu-dark textarea::placeholder{color:#c4cfdd!important;opacity:1!important}
+html.edu-dark a,
+html.edu-dark a *,
+html.edu-dark button *,
+html.edu-dark .button *{color:#f1f5fb!important}
+html.edu-dark :is(i,svg,[class*="icon"],[class*="Icon"],.tool-icon,.hero-note-icon){
+  color:#29415f!important;
+  filter:brightness(.65) saturate(.7)!important;
 }
-html.edu-dark a{color:#93c5fd!important}
-html.edu-dark input,html.edu-dark textarea,html.edu-dark select,
-html.edu-dark option{
-  background:#0d1a2c!important;
-  color:var(--edu-text)!important;
-  border-color:var(--edu-border)!important;
+html.edu-dark svg :is(path,circle,rect,line,polyline,polygon){
+  fill:#29415f!important;
+  stroke:#29415f!important;
 }
-html.edu-dark table,html.edu-dark th,html.edu-dark td{border-color:var(--edu-border)!important}
-html.edu-dark pre,html.edu-dark code{background:#0d1a2c!important;color:#dbeafe!important}
-html.edu-dark img,html.edu-dark video,html.edu-dark canvas,html.edu-dark svg{filter:none}
-
-/* In dark mode, buttons use a white surface with EduSow blue text */
-html.edu-dark button:not(.edu-theme-toggle),
-html.edu-dark .button,
-html.edu-dark .choose-file-btn,
-html.edu-dark .study-controls button,
-html.edu-dark .study-clear-btn{
-  background:#f8fbff!important;
-  color:#2563eb!important;
-  border:1px solid #c7dafa!important;
-  box-shadow:0 4px 14px rgba(0,0,0,.16);
+html.edu-dark img:not(.logo img):not([src*="edusow-logo"]){
+  filter:brightness(.48) saturate(.72)!important;
 }
-html.edu-dark button:not(.edu-theme-toggle) *,
-html.edu-dark .button *,
-html.edu-dark .choose-file-btn *{color:#2563eb!important}
-html.edu-dark button:disabled{opacity:.58}
+html.edu-dark video,html.edu-dark canvas{filter:brightness(.55)!important}
+html.edu-dark .logo img,
+html.edu-dark img[src*="edusow-logo"]{
+  background:#fff!important;
+  filter:none!important;
+}
 html.edu-dark .edu-theme-toggle{
-  background:#f8fbff!important;
-  color:#2563eb!important;
-  border:1px solid #c7dafa!important;
+  background:#101d30!important;
+  color:#f1f5fb!important;
+  border:1px solid #263a54!important;
 }
-
 .edu-theme-toggle{
   position:fixed;right:16px;bottom:16px;z-index:2147483000;
-  border:1px solid #cbd5e1;border-radius:999px;padding:11px 16px;
-  background:#172033;color:#fff;font:600 13px/1.2 system-ui,sans-serif;
-  box-shadow:0 4px 18px #0002;cursor:pointer
+  border:1px solid #263a54;border-radius:999px;padding:11px 16px;
+  background:#101d30;color:#f1f5fb;font:600 13px/1.2 system-ui,sans-serif;
+  box-shadow:0 4px 18px #0005;cursor:pointer
 }
 .edu-theme-toggle:focus-visible{outline:3px solid #60a5fa;outline-offset:3px}
 @media(max-width:480px){
   .edu-theme-toggle{right:12px;bottom:12px;padding:10px 13px;font-size:12px}
-}
-
-
-/* Dark-mode contrast pass: cover the light inline surfaces used by EduSow tools. */
-html.edu-dark #savedSubjectPicker,
-html.edu-dark .ai-info,
-html.edu-dark .file-picker,
-html.edu-dark .quiz-question-viewport,
-html.edu-dark .quiz-option,
-html.edu-dark .flashcard,
-html.edu-dark .page-selection-box,
-html.edu-dark .materials-box > div,
-html.edu-dark .generator-box > div,
-html.edu-dark .quiz-box > div,
-html.edu-dark .flashcard-box > div,
-html.edu-dark .timer-box > div,
-html.edu-dark .study-history-list > li,
-html.edu-dark [style*="background:#fff"],
-html.edu-dark [style*="background: #fff"],
-html.edu-dark [style*="background:#ffffff"],
-html.edu-dark [style*="background: #ffffff"],
-html.edu-dark [style*="background:white"],
-html.edu-dark [style*="background: white"],
-html.edu-dark [style*="background:#eff6ff"],
-html.edu-dark [style*="background: #eff6ff"],
-html.edu-dark [style*="background:#f8fbff"],
-html.edu-dark [style*="background: #f8fbff"],
-html.edu-dark [style*="background:#f8fafc"],
-html.edu-dark [style*="background: #f8fafc"],
-html.edu-dark [style*="background:#f0f9ff"],
-html.edu-dark [style*="background: #f0f9ff"],
-html.edu-dark [style*="background-color:#fff"],
-html.edu-dark [style*="background-color: #fff"],
-html.edu-dark [style*="background-color:#ffffff"],
-html.edu-dark [style*="background-color: #ffffff"],
-html.edu-dark [style*="background-color:white"],
-html.edu-dark [style*="background-color: white"],
-html.edu-dark [style*="background-color:#eff6ff"],
-html.edu-dark [style*="background-color: #eff6ff"],
-html.edu-dark [style*="background-color:#f8fbff"],
-html.edu-dark [style*="background-color: #f8fbff"]{
-  background:var(--edu-surface-2)!important;
-  color:var(--edu-text)!important;
-  border-color:var(--edu-border)!important;
-}
-html.edu-dark .materials-box,
-html.edu-dark .generator-box,
-html.edu-dark .quiz-box,
-html.edu-dark .flashcard-box,
-html.edu-dark .timer-box,
-html.edu-dark .auth-box{
-  background:var(--edu-surface)!important;
-  color:var(--edu-text)!important;
-}
-html.edu-dark body :is(h1,h2,h3,h4,h5,h6,p,li,label,strong,b,span,small,td,th,legend){
-  color:var(--edu-text)!important;
-  opacity:1!important;
-}
-html.edu-dark body :is(.muted,.small,.subtitle,.description,.text-muted,.study-intro,.study-timer-hint,.study-status){
-  color:var(--edu-muted)!important;
-}
-html.edu-dark .logo span:not(.brand-plant),
-html.edu-dark .hero h1{
-  color:transparent!important;
-}
-html.edu-dark a.button,
-html.edu-dark a.button *,
-html.edu-dark .toolkit-link,
-html.edu-dark .toolkit-link *{
-  color:#2563eb!important;
-}
-
-
-/* Dark-mode contrast pass: cover the light inline surfaces used by EduSow tools. */
-html.edu-dark #savedSubjectPicker,html.edu-dark .ai-info,html.edu-dark .file-picker,
-html.edu-dark .quiz-question-viewport,html.edu-dark .quiz-option,html.edu-dark .flashcard,
-html.edu-dark .page-selection-box,html.edu-dark .materials-box>div,
-html.edu-dark .generator-box>div,html.edu-dark .quiz-box>div,
-html.edu-dark .flashcard-box>div,html.edu-dark .timer-box>div,
-html.edu-dark [style*="background:#fff"],html.edu-dark [style*="background: #fff"],
-html.edu-dark [style*="background:#ffffff"],html.edu-dark [style*="background: #ffffff"],
-html.edu-dark [style*="background:white"],html.edu-dark [style*="background: white"],
-html.edu-dark [style*="background:#eff6ff"],html.edu-dark [style*="background: #eff6ff"],
-html.edu-dark [style*="background:#f8fbff"],html.edu-dark [style*="background: #f8fbff"],
-html.edu-dark [style*="background:#f8fafc"],html.edu-dark [style*="background: #f8fafc"],
-html.edu-dark [style*="background:#f0f9ff"],html.edu-dark [style*="background: #f0f9ff"],
-html.edu-dark [style*="background-color:#fff"],html.edu-dark [style*="background-color: #fff"],
-html.edu-dark [style*="background-color:#ffffff"],html.edu-dark [style*="background-color: #ffffff"],
-html.edu-dark [style*="background-color:white"],html.edu-dark [style*="background-color: white"],
-html.edu-dark [style*="background-color:#eff6ff"],html.edu-dark [style*="background-color: #eff6ff"],
-html.edu-dark [style*="background-color:#f8fbff"],html.edu-dark [style*="background-color: #f8fbff"]{
-  background:var(--edu-surface-2)!important;
-  color:var(--edu-text)!important;
-  border-color:var(--edu-border)!important;
-}
-html.edu-dark .materials-box,html.edu-dark .generator-box,html.edu-dark .quiz-box,
-html.edu-dark .flashcard-box,html.edu-dark .timer-box,html.edu-dark .auth-box{
-  background:var(--edu-surface)!important;color:var(--edu-text)!important;
-}
-html.edu-dark body :is(h1,h2,h3,h4,h5,h6,p,li,label,strong,b,span,small,td,th,legend){
-  color:var(--edu-text)!important;opacity:1!important;
-}
-html.edu-dark body :is(.muted,.small,.subtitle,.description,.text-muted,.study-intro,.study-timer-hint,.study-status){
-  color:var(--edu-muted)!important;
-}
-html.edu-dark .logo span:not(.brand-plant),html.edu-dark .hero h1{color:transparent!important}
-html.edu-dark a.button,html.edu-dark a.button *,html.edu-dark .toolkit-link,html.edu-dark .toolkit-link *{color:#2563eb!important}
-
-
-/* Homepage artwork is intentionally kept white; its labels must stay dark. */
-html.edu-dark .hero-art .floating-tool,
-html.edu-dark .hero-art .floating-tool strong,
-html.edu-dark .hero-art .floating-tool small,
-html.edu-dark .hero-art .floating-tool span:not(.tool-icon),
-html.edu-dark .hero-art .floating-tool *{
-  color:#172033!important;
-}
-html.edu-dark .hero-art .floating-tool .tool-icon{color:#172033!important}
-
-/* Surfaces detected at runtime from existing page-specific styles. */
-html.edu-dark [data-edu-dark-surface="true"]{
-  background-color:#142238!important;
-  background-image:none!important;
-  color:#e7eef9!important;
-  border-color:#344963!important;
-}
-html.edu-dark [data-edu-dark-surface="true"] :is(p,li,label,strong,b,span,small,h1,h2,h3,h4,h5,h6,td,th){
-  color:#e7eef9!important;
 }
