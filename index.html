@@ -2292,6 +2292,17 @@ footer nav.footer-links a:focus-visible {
         <h2>📂 Study Materials</h2>
 
         <div class="materials-box">
+<div id="savedSubjectPicker" class="ai-info" style="margin:0 0 18px;padding:16px;border:1px solid #bfdbfe;border-radius:14px;background:#f8fbff;">
+ <strong>📚 Study from a saved subject</strong>
+ <p style="margin:5px 0 10px;color:#64748b;font-size:13px;">Choose Science, Math or another saved PDF. EduSow will load it into the materials area below, where you can select pages and extract them as usual.</p>
+ <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+  <select id="savedSubjectSelect" aria-label="Select a saved subject" style="flex:1;min-width:220px;padding:11px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;">
+   <option value="">Choose a saved subject…</option>
+  </select>
+  <a href="learning-dashboard.html#pdfSubjectsSection" class="button secondary" style="text-decoration:none;">Manage subjects</a>
+ </div>
+ <p id="savedSubjectStatus" class="small" role="status" aria-live="polite" style="margin-top:8px;"></p>
+</div>
 
            
 
@@ -2859,6 +2870,7 @@ footer nav.footer-links a:focus-visible {
        
         let selectedPDFFile = null;
         let selectedImageFiles = [];
+        let activeLearningSubject = null;
         let extractedPDFText = "";
 
         let generatedQuiz = [];
@@ -2918,6 +2930,10 @@ footer nav.footer-links a:focus-visible {
 
             extractedPDFText = "";
             setExplainMaterialsAvailable(false);
+            activeLearningSubject = null;
+            if (window.EduSowLearning?.setActiveSubjectContext) {
+                window.EduSowLearning.setActiveSubjectContext(null);
+            }
 
             if (hasPDF) {
                 selectedPDFFile = files[0];
@@ -2942,6 +2958,78 @@ footer nav.footer-links a:focus-visible {
             }
             console.log("Selected study materials:", files, "Current image selection:", selectedImageFiles);
         });
+        
+        // =========================================================
+        // SAVED SUBJECT PICKER — loads the selected PDF into the
+        // existing homepage Study Materials extraction workflow.
+        // =========================================================
+        async function refreshSavedSubjectPicker() {
+            const picker = document.getElementById("savedSubjectSelect");
+            const status = document.getElementById("savedSubjectStatus");
+            if (!picker || !window.EduSowLearning) return;
+            try {
+                const subjects = await window.EduSowLearning.listLearningSubjects();
+                const current = picker.value;
+                picker.innerHTML = '<option value="">Choose a saved subject…</option>' +
+                    subjects.map(subject => '<option value="' + String(subject.id).replace(/["&<>']/g, "") + '">' +
+                        String(subject.name).replace(/[&<>"]/g, "") + ' · ' + Number(subject.page_count) + ' pages</option>').join("");
+                if (subjects.some(subject => subject.id === current)) picker.value = current;
+                if (status && !subjects.length) status.textContent = "No saved subjects yet. Upload a PDF from the Learning Dashboard.";
+            } catch (error) {
+                if (status) status.textContent = "Sign in to your EduSow student session to load saved subjects.";
+                console.warn("Saved subject list unavailable:", error);
+            }
+        }
+
+        async function loadSavedSubjectIntoMaterials(subjectId) {
+            const status = document.getElementById("savedSubjectStatus");
+            if (!subjectId) return;
+            const picker = document.getElementById("savedSubjectSelect");
+            if (picker) picker.disabled = true;
+            if (status) status.textContent = "Loading the saved PDF into Study Materials…";
+            try {
+                const saved = await window.EduSowLearning.downloadLearningSubjectFile(subjectId);
+                const subject = saved.subject;
+                const file = new File([saved.blob], subject.file_name, { type: "application/pdf" });
+                activeLearningSubject = subject;
+                selectedPDFFile = file;
+                selectedImageFiles = [];
+                extractedPDFText = "";
+                generatedQuiz = [];
+                completedQuizScore = null;
+                setExplainMaterialsAvailable(false);
+                selectedFileName.textContent = "Selected saved subject: " + subject.name + " — " + subject.file_name;
+                showStatus("uploadStatus", "Saved PDF loaded successfully. Choose the pages you want to extract below.", false);
+                const panel = document.getElementById("pdfPageSelectionBox");
+                if (panel) {
+                    panel.style.display = "block";
+                    const allOption = panel.querySelector('input[name="pdfPageMode"][value="all"]');
+                    const selectedOption = panel.querySelector('input[name="pdfPageMode"][value="selected"]');
+                    if (selectedOption) selectedOption.checked = true;
+                    else if (allOption) allOption.checked = true;
+                    const range = document.getElementById("pdfPageRange");
+                    if (range) range.value = "1-" + subject.page_count;
+                    if (typeof togglePDFPageSelection === "function") togglePDFPageSelection();
+                }
+                const materials = document.getElementById("materials");
+                if (materials) materials.scrollIntoView({ behavior: "smooth", block: "start" });
+                if (status) status.textContent = subject.name + " is ready. Select or adjust the page range, then extract.";
+            } catch (error) {
+                console.error("Saved subject PDF could not be loaded:", error);
+                if (status) status.textContent = error.message || "Could not load this saved PDF.";
+            } finally {
+                if (picker) picker.disabled = false;
+            }
+        }
+
+        const savedSubjectPicker = document.getElementById("savedSubjectSelect");
+        if (savedSubjectPicker) {
+            savedSubjectPicker.addEventListener("change", event => {
+                loadSavedSubjectIntoMaterials(event.target.value);
+            });
+            refreshSavedSubjectPicker();
+        }
+
 
 
         // =========================================================
@@ -3740,6 +3828,12 @@ async function extractSelectedPDF() {
             }
 
             selectedPageNumbers = [...pageSet].sort((a, b) => a - b);
+        }
+
+        // Link this extraction to the exact PDF pages selected by the student.
+        // Subsequent quiz, flashcard, explanation and Pomodoro events inherit this context.
+        if (activeLearningSubject && window.EduSowLearning?.setActiveSubjectContext) {
+            window.EduSowLearning.setActiveSubjectContext(activeLearningSubject, selectedPageNumbers);
         }
 
         // Extract native PDF text concurrently. This avoids waiting for each page's
@@ -5537,37 +5631,17 @@ async function generateFlashcardsFromPDF() {
 <script>
 (function(){
  "use strict";
- const params=new URLSearchParams(location.search);
- const subjectId=params.get("learningSubject");
- if(!subjectId||!window.EduSowLearning)return;
- window.EduSowLearning.downloadLearningSubjectFile(subjectId).then(({subject,blob})=>{
-   const file=new File([blob],subject.file_name,{type:"application/pdf"});
-   const input=document.getElementById("fileInput");
-   if(!input)throw new Error("Study material upload control is unavailable.");
-   const transfer=new DataTransfer();transfer.items.add(file);input.files=transfer.files;
-   input.dispatchEvent(new Event("change",{bubbles:true}));
-   const active=window.EduSowLearning.getActiveSubjectContext();
-   const pages=active&&active.id===subject.id?active.pageRanges:[];
-   setTimeout(()=>{
-     const panel=document.getElementById("pdfPageSelectionBox");
-     const range=document.getElementById("pdfPageRange");
-     const selected=document.querySelector('#pdfPageSelectionBox input[name="pdfPageMode"][value="selected"]');
-     if(pages.length&&panel&&range&&selected){
-       selected.checked=true;
-       range.value=(function(nums){const out=[];let a=nums[0],b=a;for(let i=1;i<nums.length;i++){if(nums[i]===b+1)b=nums[i];else{out.push(a===b?String(a):a+"-"+b);a=b=nums[i];}}if(nums.length)out.push(a===b?String(a):a+"-"+b);return out.join(", ");})(pages);
-       panel.style.display="block";
-       if(typeof togglePDFPageSelection==="function")togglePDFPageSelection();
-     }
-     const status=document.getElementById("uploadStatus");
-     if(status)status.textContent="Loaded your saved subject PDF: "+subject.name+". Extract the selected pages to begin.";
-   },250);
- }).catch(error=>{
-   console.error("Could not load saved learning PDF:",error);
-   const status=document.getElementById("uploadStatus");
-   if(status)status.textContent=error.message||"Could not load this saved PDF.";
- });
-})();
-</script>
+ const subjectId=new URLSearchParams(location.search).get("learningSubject");
+ if(!subjectId)return;
+ const picker=document.getElementById("savedSubjectSelect");
+ if(!picker)return;
+ const waitForSubjects=async()=>{
+   await refreshSavedSubjectPicker();
+   picker.value=subjectId;
+   if(picker.value===subjectId) await loadSavedSubjectIntoMaterials(subjectId);
+ };
+ waitForSubjects().catch(error=>console.warn("Dashboard subject handoff failed:",error));
+})();</script>
 
 </body>
 
