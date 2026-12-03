@@ -219,10 +219,10 @@ async function initPdfLearningSubjects(){
  $("subjectList").addEventListener("click",async e=>{const b=e.target.closest("button[data-subject]");if(!b)return;try{await showSubject(b.dataset.subject);}catch(err){$("subjectUploadStatus").textContent=err.message;}});
  $("closeSubjectDetail").addEventListener("click",()=>$("subjectDetail").hidden=true);
 
- $("saveSubjectPages").addEventListener("click",()=>{if(!selected)return;try{const pages=parsePages($("subjectPageRange").value,selected.page_count);api.setActiveSubjectContext(selected,pages);$("subjectTimerStatus").textContent=pages.length+" unique pages selected. New learning activities will be linked to this subject."; $("studySubjectLink").href="index.html?learningSubject="+encodeURIComponent(selected.id);}catch(e){$("subjectTimerStatus").textContent=e.message;}});
- $("openSubjectPdf").addEventListener("click",async()=>{try{const url=await api.openLearningSubjectPDF(selected);window.open(url,"_blank","noopener");}catch(e){$("subjectTimerStatus").textContent=e.message;}});
- $("renameSubject").addEventListener("click",async()=>{const name=prompt("New subject name:",selected.name);if(name===null)return;try{await api.renameLearningSubject(selected.id,name);await refreshSubjects();await showSubject(selected.id);}catch(e){$("subjectTimerStatus").textContent=e.message;}});
- $("deleteSubject").addEventListener("click",async()=>{if(!confirm("Delete this PDF and its subject progress? This cannot be undone."))return;try{await api.deleteLearningSubject(selected.id);selected=null;$("subjectDetail").hidden=true;await refreshSubjects();}catch(e){$("subjectTimerStatus").textContent=e.message;}});
+
+ $("openSubjectPdf").addEventListener("click",async()=>{try{const url=await api.openLearningSubjectPDF(selected);window.open(url,"_blank","noopener");}catch(e){$("subjectUploadStatus").textContent=e.message;}});
+ $("renameSubject").addEventListener("click",async()=>{const name=prompt("New subject name:",selected.name);if(name===null)return;try{await api.renameLearningSubject(selected.id,name);await refreshSubjects();await showSubject(selected.id);}catch(e){$("subjectUploadStatus").textContent=e.message;}});
+ $("deleteSubject").addEventListener("click",async()=>{if(!confirm("Delete this PDF and its subject progress? This cannot be undone."))return;try{await api.deleteLearningSubject(selected.id);selected=null;$("subjectDetail").hidden=true;await refreshSubjects();}catch(e){$("subjectUploadStatus").textContent=e.message;}});
  await refreshSubjects();
 }
 initPdfLearningSubjects().catch(e=>{const el=document.getElementById("subjectUploadStatus");if(el)el.textContent=e.message||"Could not load your PDF library.";});
