@@ -421,6 +421,22 @@
       totalSeconds,quizCount,flashcardCount,explanationCount,quizMastery:quizMax?Math.round(quizScore/quizMax*100):0};
   }
 
+
+  async function getLearningSubject(id) {
+    const client=await getClient(); const auth=await client.auth.getUser();
+    if(auth.error||!auth.data.user) throw auth.error||new Error("Student session unavailable.");
+    const result=await client.from("learning_subjects").select("*").eq("id",id).eq("user_id",auth.data.user.id).single();
+    if(result.error) throw result.error; return result.data;
+  }
+
+  async function downloadLearningSubjectFile(id) {
+    const subject=await getLearningSubject(id);
+    const client=await getClient();
+    const result=await client.storage.from("learning-pdfs").download(subject.storage_path);
+    if(result.error) throw result.error;
+    return {subject:subject,blob:result.data};
+  }
+
   async function openLearningSubjectPDF(subject) {
     const client=await getClient();
     const result=await client.storage.from("learning-pdfs").createSignedUrl(subject.storage_path,300);
@@ -468,6 +484,8 @@
     deleteLearningSubject: deleteLearningSubject,
     getLearningSubjectStats: getLearningSubjectStats,
     openLearningSubjectPDF: openLearningSubjectPDF,
+    getLearningSubject: getLearningSubject,
+    downloadLearningSubjectFile: downloadLearningSubjectFile,
     setActiveSubjectContext: setActiveSubjectContext,
     getActiveSubjectContext: getActiveSubjectContext,
     recordLearningActivity: recordLearningActivity
