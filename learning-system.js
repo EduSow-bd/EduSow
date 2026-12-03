@@ -316,6 +316,138 @@
     return response.data.answer;
   }
 
+
+  function getActiveSubjectContext() {
+    try {
+      const value = JSON.parse(localStorage.getItem("edusowActiveLearningSubject") || "null");
+      if (!value || !value.id) return null;
+      return {
+        id: String(value.id),
+        name: safeText(value.name, 80, "General"),
+        pageRanges: Array.isArray(value.pageRanges) ? value.pageRanges.map(Number).filter(n => Number.isInteger(n) && n > 0) : []
+      };
+    } catch (_) { return null; }
+  }
+
+  function setActiveSubjectContext(subject, pageRanges) {
+    if (!subject || !subject.id) {
+      localStorage.removeItem("edusowActiveLearningSubject");
+      return;
+    }
+    const pages = Array.isArray(pageRanges) ? [...new Set(pageRanges.map(Number).filter(n => Number.isInteger(n) && n > 0))].sort((a,b)=>a-b) : [];
+    localStorage.setItem("edusowActiveLearningSubject", JSON.stringify({ id: subject.id, name: safeText(subject.name,80,"Subject"), pageRanges: pages }));
+    localStorage.setItem("edusowLearningSubject", safeText(subject.name,80,"Subject"));
+    localStorage.setItem("edusowLearningTopic", pages.length ? "Pages " + pages[0] + (pages.length>1 ? "-" + pages[pages.length-1] : "") : "PDF study");
+  }
+
+  async function listLearningSubjects() {
+    const client = await getClient();
+    const auth = await client.auth.getUser();
+    if (auth.error || !auth.data.user) throw auth.error || new Error("Student session unavailable.");
+    const result = await client.from("learning_subjects").select("*").eq("user_id",auth.data.user.id).order("created_at",{ascending:false});
+    if (result.error) throw result.error;
+    return result.data || [];
+  }
+
+  async function uploadLearningSubject(file, name, pageCount) {
+    if (!file || file.type !== "application/pdf" && !String(file.name||"").toLowerCase().endsWith(".pdf")) throw new Error("Choose a PDF file.");
+    if (file.size > 50 * 1024 * 1024) throw new Error("This PDF is larger than the 50 MB upload limit.");
+    const pages = Math.floor(Number(pageCount)||0);
+    if (pages < 1 || pages > 20000) throw new Error("Could not read the PDF page count.");
+    const client = await getClient();
+    const auth = await client.auth.getUser();
+    if (auth.error || !auth.data.user) throw auth.error || new Error("Student session unavailable.");
+    const id = crypto.randomUUID();
+    const path = auth.data.user.id + "/" + id + ".pdf";
+    const upload = await client.storage.from("learning-pdfs").upload(path,file,{contentType:"application/pdf",upsert:false});
+    if (upload.error) throw upload.error;
+    const result = await client.from("learning_subjects").insert({
+      id:id,user_id:auth.data.user.id,name:safeText(name,80,"Untitled subject"),
+      file_name:safeText(file.name,255,"study-material.pdf"),storage_path:path,
+      page_count:pages,file_size_bytes:file.size
+    }).select("*").single();
+    if (result.error) {
+      await client.storage.from("learning-pdfs").remove([path]);
+      throw result.error;
+    }
+    return result.data;
+  }
+
+  async function renameLearningSubject(id,name) {
+    const client=await getClient(); const auth=await client.auth.getUser();
+    if(auth.error||!auth.data.user) throw auth.error||new Error("Student session unavailable.");
+    const result=await client.from("learning_subjects").update({name:safeText(name,80,"Untitled subject"),updated_at:new Date().toISOString()}).eq("id",id).eq("user_id",auth.data.user.id).select("*").single();
+    if(result.error) throw result.error; return result.data;
+  }
+
+  async function deleteLearningSubject(id) {
+    const client=await getClient(); const auth=await client.auth.getUser();
+    if(auth.error||!auth.data.user) throw auth.error||new Error("Student session unavailable.");
+    const found=await client.from("learning_subjects").select("storage_path").eq("id",id).eq("user_id",auth.data.user.id).single();
+    if(found.error) throw found.error;
+    const removed=await client.storage.from("learning-pdfs").remove([found.data.storage_path]);
+    if(removed.error) throw removed.error;
+    const result=await client.from("learning_subjects").delete().eq("id",id).eq("user_id",auth.data.user.id);
+    if(result.error) throw result.error;
+    if(getActiveSubjectContext()?.id===id) setActiveSubjectContext(null);
+  }
+
+  async function getLearningSubjectStats(subject) {
+    const client=await getClient(); const auth=await client.auth.getUser();
+    if(auth.error||!auth.data.user) throw auth.error||new Error("Student session unavailable.");
+    const result=await client.from("learning_events").select("*").eq("user_id",auth.data.user.id).eq("subject_document_id",subject.id).order("occurred_at",{ascending:false}).limit(1000);
+    if(result.error) throw result.error;
+    const events=result.data||[];
+    const sets={quiz:new Set(),flashcards:new Set(),explanation:new Set()};
+    const names={quiz:"quiz_attempt",flashcards:"flashcard_review",explanation:"lesson_completed"};
+    let totalSeconds=0,quizCount=0,flashcardCount=0,explanationCount=0,quizScore=0,quizMax=0;
+    events.forEach(event=>{
+      const type=Object.keys(names).find(k=>names[k]===event.event_type);
+      if(type){
+        (event.details?.page_ranges||[]).forEach(p=>{const n=Number(p);if(Number.isInteger(n)&&n>0&&n<=subject.page_count)sets[type].add(n);});
+        if(type==="quiz"){quizCount++;quizScore+=Number(event.score)||0;quizMax+=Number(event.max_score)||0;}
+        if(type==="flashcards")flashcardCount++;
+        if(type==="explanation")explanationCount++;
+      }
+      if(event.event_type==="study_session") totalSeconds+=Number(event.duration_seconds)||0;
+    });
+    const pct=set=>subject.page_count?Math.round(set.size/subject.page_count*100):0;
+    return {events,quizPages:sets.quiz.size,flashcardPages:sets.flashcards.size,explanationPages:sets.explanation.size,
+      quizCoverage:pct(sets.quiz),flashcardCoverage:pct(sets.flashcards),explanationCoverage:pct(sets.explanation),
+      totalSeconds,quizCount,flashcardCount,explanationCount,quizMastery:quizMax?Math.round(quizScore/quizMax*100):0};
+  }
+
+  async function openLearningSubjectPDF(subject) {
+    const client=await getClient();
+    const result=await client.storage.from("learning-pdfs").createSignedUrl(subject.storage_path,300);
+    if(result.error) throw result.error;
+    return result.data.signedUrl;
+  }
+
+  async function recordLearningActivity(type,payload) {
+    const allowed=["quiz_attempt","flashcard_review","lesson_completed","study_session"];
+    if(!allowed.includes(type)) throw new Error("Unsupported learning activity.");
+    const client=await getClient(); const auth=await client.auth.getUser();
+    if(auth.error||!auth.data.user) throw auth.error||new Error("Student session unavailable.");
+    const active=getActiveSubjectContext();
+    const pages=Array.isArray(payload?.pageRanges)?payload.pageRanges:active?.pageRanges||[];
+    const context=getStudyContext();
+    const row={
+      user_id:auth.data.user.id,event_type:type,
+      subject_document_id:active?.id||null,
+      subject:safeText(payload?.subject,80,active?.name||context.subject),
+      topic:safeText(payload?.topic,160,pages.length?"PDF pages":"Uncategorized"),
+      title:safeText(payload?.title,200,type==="quiz_attempt"?"Quiz":type==="flashcard_review"?"Flashcards":type==="lesson_completed"?"Explanation":"Study session"),
+      duration_seconds:Math.max(0,Math.min(86400,Math.floor(Number(payload?.durationSeconds)||0)))||null,
+      score:payload?.score==null?null:Math.max(0,Number(payload.score)||0),
+      max_score:payload?.maxScore==null?null:Math.max(1,Number(payload.maxScore)||1),
+      details:{page_ranges:[...new Set(pages.map(Number).filter(n=>Number.isInteger(n)&&n>0))],source:"Learning Dashboard"}
+    };
+    const result=await client.from("learning_events").insert(row).select("id").single();
+    if(result.error) throw result.error;
+    return result.data.id;
+  }
+
   window.EduSowLearning = {
     getClient: getClient,
     recordQuizAttempt: recordQuizAttempt,
@@ -325,6 +457,15 @@
     deleteLearningRecords: deleteLearningRecords,
     askCoach: askCoach,
     getStudyContext: getStudyContext,
-    buildLearningPath: buildLearningPath
+    buildLearningPath: buildLearningPath,
+    listLearningSubjects: listLearningSubjects,
+    uploadLearningSubject: uploadLearningSubject,
+    renameLearningSubject: renameLearningSubject,
+    deleteLearningSubject: deleteLearningSubject,
+    getLearningSubjectStats: getLearningSubjectStats,
+    openLearningSubjectPDF: openLearningSubjectPDF,
+    setActiveSubjectContext: setActiveSubjectContext,
+    getActiveSubjectContext: getActiveSubjectContext,
+    recordLearningActivity: recordLearningActivity
   };
 })();
