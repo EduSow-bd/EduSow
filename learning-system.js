@@ -70,7 +70,7 @@
         heading: "Start building your learning path",
         explanation: "Complete a quiz and EduSow will use your results to identify topics that need attention.",
         steps: [
-          { title: "Choose your subject and topic", detail: "Set your study context so your next quiz is organised correctly.", label: "Set study context", href: "#studyContextSection" },
+          { title: "Choose your subject and topic", detail: "Set your study context so your next quiz is organised correctly.", label: "Upload a study PDF", href: "#pdfSubjectsSection" },
           { title: "Take a short practice quiz", detail: "Your answers help EduSow understand what you already know.", label: "Create a quiz", href: "index.html#materials" },
           { title: "Return to see your recommendations", detail: "Your learning path updates when new quiz results are recorded.", label: "View progress", href: "#topicsSection" }
         ]
@@ -383,7 +383,10 @@
     const client=await getClient(); const auth=await client.auth.getUser();
     if(auth.error||!auth.data.user) throw auth.error||new Error("Student session unavailable.");
     const result=await client.from("learning_subjects").update({name:safeText(name,80,"Untitled subject"),updated_at:new Date().toISOString()}).eq("id",id).eq("user_id",auth.data.user.id).select("*").single();
-    if(result.error) throw result.error; return result.data;
+    if(result.error) throw result.error;
+    const active=getActiveSubjectContext();
+    if(active&&active.id===id) setActiveSubjectContext(result.data,active.pageRanges);
+    return result.data;
   }
 
   async function deleteLearningSubject(id) {
