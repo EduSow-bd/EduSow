@@ -202,3 +202,25 @@ html.edu-dark body :is(.muted,.small,.subtitle,.description,.text-muted,.study-i
 }
 html.edu-dark .logo span:not(.brand-plant),html.edu-dark .hero h1{color:transparent!important}
 html.edu-dark a.button,html.edu-dark a.button *,html.edu-dark .toolkit-link,html.edu-dark .toolkit-link *{color:#2563eb!important}
+
+
+/* Homepage artwork is intentionally kept white; its labels must stay dark. */
+html.edu-dark .hero-art .floating-tool,
+html.edu-dark .hero-art .floating-tool strong,
+html.edu-dark .hero-art .floating-tool small,
+html.edu-dark .hero-art .floating-tool span:not(.tool-icon),
+html.edu-dark .hero-art .floating-tool *{
+  color:#172033!important;
+}
+html.edu-dark .hero-art .floating-tool .tool-icon{color:#172033!important}
+
+/* Surfaces detected at runtime from existing page-specific styles. */
+html.edu-dark [data-edu-dark-surface="true"]{
+  background-color:#142238!important;
+  background-image:none!important;
+  color:#e7eef9!important;
+  border-color:#344963!important;
+}
+html.edu-dark [data-edu-dark-surface="true"] :is(p,li,label,strong,b,span,small,h1,h2,h3,h4,h5,h6,td,th){
+  color:#e7eef9!important;
+}
