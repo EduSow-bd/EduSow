@@ -14,10 +14,12 @@
       });
     }
     var isLogo=el.matches("img.logo, .logo img, img[src*='edusow-logo']");
-    el.style.setProperty("background-color",isLogo?"#ffffff":"#0b1424","important");
+    var isDashboardPromo=el.matches(".learning-dashboard-promo-link");
+    var insideDashboardPromo=!!el.closest(".learning-dashboard-promo-link") && !isDashboardPromo;
+    el.style.setProperty("background-color",isLogo?"#ffffff":isDashboardPromo?"#142943":insideDashboardPromo?"transparent":"#0b1424","important");
     el.style.setProperty("background-image","none","important");
     el.style.setProperty("color","#f1f5fb","important");
-    el.style.setProperty("border-color","#263a54","important");
+    el.style.setProperty("border-color",isDashboardPromo?"#31547d":"#263a54","important");
     if(el.tagName==="IMG" && !isLogo) el.style.setProperty("filter","brightness(.48) saturate(.72)","important");
   }
   function apply(dark){
