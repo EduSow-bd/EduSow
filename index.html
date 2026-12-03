@@ -3286,6 +3286,11 @@ footer nav.footer-links a:focus-visible {
                     throw new Error(data?.error || "The AI response did not contain a valid lesson.");
                 }
                 explainLesson = data;
+                if (window.EduSowLearning?.recordLearningActivity) {
+                    window.EduSowLearning.recordLearningActivity("lesson_completed", {
+                        title: "Explanation: " + (selectedPDFFile?.name || "Study material")
+                    }).catch(error => console.warn("Explanation activity could not be saved:", error));
+                }
                 explainSlideIndex = 0;
 
                 explainMode = "slides";
@@ -4971,6 +4976,11 @@ async function generateFlashcardsFromPDF() {
             `Successfully generated ${flashcards.length} flashcards!`;
         status.style.color = "#16a34a";
         button.dataset.generated = "true";
+        if (window.EduSowLearning?.recordLearningActivity) {
+            window.EduSowLearning.recordLearningActivity("flashcard_review", {
+                title: "Flashcards: " + (selectedPDFFile?.name || "Study material")
+            }).catch(error => console.warn("Flashcard activity could not be saved:", error));
+        }
 
     } catch (error) {
         console.error("Flashcard generation error:", error);
@@ -5521,6 +5531,42 @@ async function generateFlashcardsFromPDF() {
         // The site uses one continuous page; navigation links scroll to sections.
 
  </script>
+
+
+<script>
+(function(){
+ "use strict";
+ const params=new URLSearchParams(location.search);
+ const subjectId=params.get("learningSubject");
+ if(!subjectId||!window.EduSowLearning)return;
+ window.EduSowLearning.downloadLearningSubjectFile(subjectId).then(({subject,blob})=>{
+   const file=new File([blob],subject.file_name,{type:"application/pdf"});
+   const input=document.getElementById("fileInput");
+   if(!input)throw new Error("Study material upload control is unavailable.");
+   const transfer=new DataTransfer();transfer.items.add(file);input.files=transfer.files;
+   input.dispatchEvent(new Event("change",{bubbles:true}));
+   const active=window.EduSowLearning.getActiveSubjectContext();
+   const pages=active&&active.id===subject.id?active.pageRanges:[];
+   setTimeout(()=>{
+     const panel=document.getElementById("pdfPageSelectionBox");
+     const range=document.getElementById("pdfPageRange");
+     const selected=document.querySelector('#pdfPageSelectionBox input[name="pdfPageMode"][value="selected"]');
+     if(pages.length&&panel&&range&&selected){
+       selected.checked=true;
+       range.value=(function(nums){const out=[];let a=nums[0],b=a;for(let i=1;i<nums.length;i++){if(nums[i]===b+1)b=nums[i];else{out.push(a===b?String(a):a+"-"+b);a=b=nums[i];}}if(nums.length)out.push(a===b?String(a):a+"-"+b);return out.join(", ");})(pages);
+       panel.style.display="block";
+       if(typeof togglePDFPageSelection==="function")togglePDFPageSelection();
+     }
+     const status=document.getElementById("uploadStatus");
+     if(status)status.textContent="Loaded your saved subject PDF: "+subject.name+". Extract the selected pages to begin.";
+   },250);
+ }).catch(error=>{
+   console.error("Could not load saved learning PDF:",error);
+   const status=document.getElementById("uploadStatus");
+   if(status)status.textContent=error.message||"Could not load this saved PDF.";
+ });
+})();
+</script>
 
 </body>
 
