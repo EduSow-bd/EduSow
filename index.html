@@ -4978,7 +4978,8 @@ async function generateFlashcardsFromPDF() {
         button.dataset.generated = "true";
         if (window.EduSowLearning?.recordLearningActivity) {
             window.EduSowLearning.recordLearningActivity("flashcard_review", {
-                title: "Flashcards: " + (selectedPDFFile?.name || "Study material")
+                title: "Flashcards: " + (selectedPDFFile?.name || "Study material"),
+                cardCount: flashcards.length
             }).catch(error => console.warn("Flashcard activity could not be saved:", error));
         }
 
