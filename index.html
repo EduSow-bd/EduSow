@@ -25,6 +25,7 @@
 
     <!-- Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/dist/tus.min.js"></script>
 
     <script src="learning-system.js"></script>
 
@@ -2673,6 +2674,7 @@ footer nav.footer-links a:focus-visible {
        
         let selectedPDFFile = null;
         let selectedImageFiles = [];
+        let uploadedStudyFiles = [];
         let activeLearningSubject = null;
 
         let generatedQuiz = [];
@@ -2706,21 +2708,25 @@ footer nav.footer-links a:focus-visible {
         // FILE SELECTION
         // =========================================================
 
-        fileInput.addEventListener("change", function () {
+        fileInput.addEventListener("change", async function () {
  const files=Array.from(this.files||[]);this.value="";if(!files.length)return;
  const isPDF=f=>f.type==="application/pdf"||f.name.toLowerCase().endsWith(".pdf");
- const isImage=f=>/^image\/(jpeg|png|webp)$/.test(f.type)||/\.(jpe?g|png|webp)$/i.test(f.name);
+ const isImage=f=>/^image\\/(jpeg|png|webp)$/.test(f.type)||/\\.(jpe?g|png|webp)$/i.test(f.name);
  if(files.some(f=>!isPDF(f)&&!isImage(f))){showStatus("uploadStatus","Choose PDF, JPG, PNG or WebP files.",true);return;}
  if(files.some(isPDF)&&(files.length>1||files.some(f=>!isPDF(f)))){showStatus("uploadStatus","Choose one PDF at a time. Multiple images can be selected together.",true);return;}
+ if(files.length>12){showStatus("uploadStatus","Choose no more than 12 images at once.",true);return;}
+ const total=files.reduce((s,f)=>s+f.size,0);
+ if(total>MAX_DIRECT_AI_BYTES){showStatus("uploadStatus","The combined file size must be 50 MB or less.",true);return;}
+ await removeUploadedStudyFiles();
  selectedImageFiles=files.every(isImage)?files:[];selectedPDFFile=isPDF(files[0])?files[0]:(selectedImageFiles[0]||null);
-generatedQuiz=[];completedQuizScore=null;activeLearningSubject=null;
+ generatedQuiz=[];completedQuizScore=null;activeLearningSubject=null;
  if(window.EduSowLearning?.setActiveSubjectContext)window.EduSowLearning.setActiveSubjectContext(null);
  setExplainMaterialsAvailable(false);
  setExplainMaterialsAvailable(!!selectedPDFFile);
- const mb=files.reduce((s,f)=>s+f.size,0)/(1024*1024);
+ const mb=total/(1024*1024);
  selectedFileName.textContent=files.length===1?"Selected: "+files[0].name:files.length+" images selected";
- const status=document.getElementById("directAIStatus");if(status)status.textContent="Ready to send "+files.length+" file(s) directly to AI ("+mb.toFixed(2)+" MB total).";
- showStatus("uploadStatus","Material selected. Choose Explain Materials, Generate MCQs or Generate Flashcards — no extraction step is needed.",false);
+ const status=document.getElementById("directAIStatus");if(status)status.textContent="Ready to upload "+files.length+" file(s) securely ("+mb.toFixed(2)+" MB of 50 MB). Large uploads can resume after connection interruptions.";
+ showStatus("uploadStatus","Material selected. It will upload to private storage and then go directly to AI — no extraction step.",false);
 });
 
 // SAVED SUBJECT PICKER// SAVED SUBJECT PICKER — loads the selected PDF into the
@@ -2751,6 +2757,7 @@ generatedQuiz=[];completedQuizScore=null;activeLearningSubject=null;
  if(status)status.textContent="Loading saved study material…";
  try{
   const saved=await window.EduSowLearning.downloadLearningSubjectFile(subjectId),subject=saved.subject;
+  await removeUploadedStudyFiles();
   selectedPDFFile=new File([saved.blob],subject.file_name,{type:"application/pdf"});selectedImageFiles=[];activeLearningSubject=subject;
 generatedQuiz=[];completedQuizScore=null;setExplainMaterialsAvailable(true);
   selectedFileName.textContent="Selected saved subject: "+subject.name+" — "+subject.file_name;
@@ -2829,17 +2836,79 @@ function setExplainMaterialsAvailable(available) {
 
 
         
-// DIRECT MULTIMODAL FILE HANDLING
-const MAX_DIRECT_AI_BYTES=4*1024*1024;
+// DIRECT MULTIMODAL FILE HANDLING — 50 MB via private Supabase Storage + TUS.
+const MAX_DIRECT_AI_BYTES=50*1024*1024;
+const MULTIMODAL_STORAGE_BUCKET="study-materials";
+const MULTIMODAL_TUS_ENDPOINT="https://pjytoktykbaokkuhaera.storage.supabase.co/storage/v1/upload/resumable";
+
 function getSelectedStudyFiles(){
  if(selectedPDFFile&&(selectedPDFFile.type==="application/pdf"||selectedPDFFile.name.toLowerCase().endsWith(".pdf")))return [selectedPDFFile];
  return selectedImageFiles.length?[...selectedImageFiles]:(selectedPDFFile?[selectedPDFFile]:[]);
 }
-function readFileAsBase64(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>{const v=String(reader.result||""),i=v.indexOf(",");if(i<0)return reject(new Error("Could not encode file."));resolve(v.slice(i+1));};reader.onerror=()=>reject(new Error("Could not read "+file.name));reader.readAsDataURL(file);});}
-async function invokeMultimodalStudy(action,extra={}){
+async function removeUploadedStudyFiles(){
+ const paths=uploadedStudyFiles.map(f=>f.storagePath).filter(Boolean);
+ uploadedStudyFiles=[];
+ if(!paths.length)return;
+ try{
+  const {error}=await supabaseClient.storage.from(MULTIMODAL_STORAGE_BUCKET).remove(paths);
+  if(error)console.warn("Could not clean previous multimodal uploads:",error);
+ }catch(error){console.warn("Could not clean previous multimodal uploads:",error);}
+}
+function uploadFileResumably(file,path,session,totalBytes,completedBefore){
+ return new Promise((resolve,reject)=>{
+  if(!window.tus?.Upload)return reject(new Error("The resumable upload library did not load. Refresh the page and try again."));
+  const mimeType=file.type||(file.name.toLowerCase().endsWith(".pdf")?"application/pdf":"image/jpeg");
+  const uploader=new window.tus.Upload(file,{
+   endpoint:MULTIMODAL_TUS_ENDPOINT,
+   retryDelays:[0,3000,5000,10000,20000],
+   headers:{authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY},
+   uploadDataDuringCreation:true,
+   removeFingerprintOnSuccess:true,
+   chunkSize:6*1024*1024,
+   metadata:{bucketName:MULTIMODAL_STORAGE_BUCKET,objectName:path,contentType:mimeType,cacheControl:"3600"},
+   onProgress:(bytesUploaded)=>{
+    const overall=Math.min(100,((completedBefore+bytesUploaded)/totalBytes)*100);
+    const status=document.getElementById("directAIStatus");
+    if(status)status.textContent="Uploading securely to EduSow storage: "+overall.toFixed(0)+"% ("+file.name+"). Keep this page open until upload finishes.";
+   },
+   onError:error=>reject(error),
+   onSuccess:()=>resolve()
+  });
+  uploader.start();
+ });
+}
+async function uploadSelectedStudyFiles(){
  const files=getSelectedStudyFiles();if(!files.length)throw new Error("Please choose a PDF or image first.");
- const total=files.reduce((s,f)=>s+f.size,0);if(total>MAX_DIRECT_AI_BYTES)throw new Error("Direct AI upload is currently limited to 4 MB total. The 50 MB storage-based upload upgrade is not finished yet.");
- const payload=[];for(const file of files){const mimeType=file.type||(file.name.toLowerCase().endsWith(".pdf")?"application/pdf":"image/jpeg");if(!["application/pdf","image/jpeg","image/png","image/webp"].includes(mimeType))throw new Error("Unsupported file type: "+file.name);payload.push({mimeType,fileBase64:await readFileAsBase64(file),fileName:file.name});}
+ const totalBytes=files.reduce((s,f)=>s+f.size,0);
+ if(totalBytes>MAX_DIRECT_AI_BYTES)throw new Error("The combined upload must be 50 MB or smaller.");
+ if(uploadedStudyFiles.length===files.length&&uploadedStudyFiles.every((entry,i)=>entry.sourceFile===files[i])){
+  return uploadedStudyFiles.map(({storagePath,mimeType,fileName})=>({storagePath,mimeType,fileName}));
+ }
+ await removeUploadedStudyFiles();
+ const {data:{session},error}=await supabaseClient.auth.getSession();
+ if(error||!session?.access_token||!session.user?.id)throw new Error("Please sign in again before uploading study material.");
+ let completed=0;
+ try{
+  for(const file of files){
+   const mimeType=file.type||(file.name.toLowerCase().endsWith(".pdf")?"application/pdf":"image/jpeg");
+   if(!["application/pdf","image/jpeg","image/png","image/webp"].includes(mimeType))throw new Error("Unsupported file type: "+file.name);
+   const extension=mimeType==="application/pdf"?"pdf":mimeType==="image/jpeg"?"jpg":mimeType.split("/")[1];
+   const storagePath=session.user.id+"/multimodal/"+crypto.randomUUID()+"."+extension;
+   await uploadFileResumably(file,storagePath,session,totalBytes,completed);
+   uploadedStudyFiles.push({storagePath,mimeType,fileName:file.name,sourceFile:file});
+   completed+=file.size;
+  }
+ }catch(error){
+  const status=document.getElementById("directAIStatus");
+  if(status)status.textContent="Upload did not finish. You can retry; resumable transfer will continue where possible.";
+  throw new Error(error?.message||"The file could not be uploaded to secure storage.");
+ }
+ const status=document.getElementById("directAIStatus");
+ if(status)status.textContent="Upload complete. Sending the original file(s) directly to multimodal AI…";
+ return uploadedStudyFiles.map(({storagePath,mimeType,fileName})=>({storagePath,mimeType,fileName}));
+}
+async function invokeMultimodalStudy(action,extra={}){
+ const payload=await uploadSelectedStudyFiles();
  const {data,error}=await supabaseClient.functions.invoke("multimodal-study",{body:{action,files:payload,...extra}});
  if(error){let msg=error.message||"AI request failed.";try{const detail=await error.context?.json();if(detail?.error)msg=detail.error;}catch(_){}throw new Error(msg);}
  if(!data||data.success!==true)throw new Error(data?.error||"AI could not process this material.");return data;
@@ -2864,7 +2933,7 @@ async function generateMaterialExplanation(){
  finally{if(button){button.disabled=false;button.textContent="✨ Explain Materials";}}
 }
 
-function renderExplainFollowupMessagefunction renderExplainFollowupMessage(role, text) {
+function renderExplainFollowupMessage(role, text) {
             const container = document.getElementById("explainFollowupMessages");
             if (!container) return;
             container.querySelector(".explain-followup-empty")?.remove();
@@ -2906,7 +2975,7 @@ function renderExplainFollowupMessagefunction renderExplainFollowupMessage(role,
  finally{explainFollowupBusy=false;if(send){send.disabled=false;send.textContent="Ask EduSow";}if(input){input.disabled=false;input.focus();}}
 }
 
-function saveExplainLessonAsPDF()function saveExplainLessonAsPDF() {
+function saveExplainLessonAsPDF() {
             if (!explainLesson || !Array.isArray(explainLesson.slides) || !explainLesson.slides.length) {
                 setExplainStatus("Create a lesson before saving it as a PDF.", true);
                 return;
