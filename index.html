@@ -1688,20 +1688,8 @@ button.danger, .study-controls .danger {
 }
 .page-selection-box h4 { margin-bottom: 12px; color: #292545; }
 .page-mode-option { display: inline-flex; align-items: center; gap: 8px; margin: 7px 15px 7px 0; color: #5f5c76; font-size: 14px; }
-#pdfPageRange { width: 100%; margin-top: 7px; padding: 12px 14px; border: 1px solid #ddd8f0; border-radius: 11px; background: #fff; }
-#pdfPageRangeArea small { display: block; margin-top: 7px; color: #858198; }
-#pdfExtractedText {
-    width: 100%;
-    min-height: 180px;
-    margin-top: 15px;
-    padding: 15px;
-    border: 1px solid #e4e0f1;
-    border-radius: 13px;
-    background: #fff;
-    color: #34314e;
-    font: 13px/1.7 "Segoe UI",Arial,sans-serif;
-    resize: vertical;
-}
+/* Extraction UI styles removed: materials now go directly to multimodal AI. */
+/* Legacy extracted-text area styles removed. */
 input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible, .flashcard:focus-visible {
     outline: 3px solid rgba(99,82,232,.28);
     outline-offset: 3px;
@@ -2311,7 +2299,7 @@ footer nav.footer-links a:focus-visible {
                     <input
                         type="file"
                         id="fileInput"
-                        accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+                        accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"
                         multiple
                     >
 
@@ -2343,7 +2331,7 @@ footer nav.footer-links a:focus-visible {
 <!-- EXPLAIN MATERIALS -->
                     <div id="explainMaterialsLaunch" class="explain-materials-launch">
                         <h3>🎓 Explain Materials</h3>
-                        <p>Upload a PDF or image and extract its text to create a guided interactive AI lesson. After the lesson appears, ask EduSow follow-up questions below the slides, such as “explain this more simply,” “why does this work?” or “give another example.” Your question stays connected to your material and the slide you are viewing.</p>
+                        <p>Upload a PDF or image and let multimodal AI create a guided interactive lesson directly from the original material. After the lesson appears, ask EduSow follow-up questions below the slides, such as “explain this more simply,” “why does this work?” or “give another example.” Your question stays connected to your material and the slide you are viewing.</p>
                         <div class="explain-materials-options">
                             <label for="explainLanguage">Explanation language<select id="explainLanguage"><option value="Auto-detect">Auto-detect from material</option><option value="English">English</option><option value="Bengali">বাংলা (Bengali)</option><option value="Hindi">हिन्दी (Hindi)</option><option value="Arabic">العربية (Arabic)</option><option value="Spanish">Español (Spanish)</option><option value="French">Français (French)</option><option value="Chinese">中文 (Chinese)</option><option value="Portuguese">Português (Portuguese)</option><option value="Russian">Русский (Russian)</option><option value="Urdu">اردو (Urdu)</option><option value="Japanese">日本語 (Japanese)</option><option value="Korean">한국어 (Korean)</option><option value="German">Deutsch (German)</option><option value="Indonesian">Bahasa Indonesia</option><option value="Turkish">Türkçe (Turkish)</option><option value="Vietnamese">Tiếng Việt (Vietnamese)</option><option value="Nepali">नेपाली (Nepali)</option><option value="Thai">ไทย (Thai)</option><option value="Italian">Italiano (Italian)</option><option value="Persian">فارسی (Persian)</option><option value="Punjabi">ਪੰਜਾਬੀ (Punjabi)</option><option value="Swahili">Kiswahili (Swahili)</option></select></label>
                             <label for="explainDetail">Lesson detail
@@ -2419,7 +2407,7 @@ footer nav.footer-links a:focus-visible {
 
             <div class="ai-info">
                 <strong>EduSow AI Quiz</strong>
-                <p>Extract text from a PDF or image in Study Materials, then choose how many MCQs to generate (maximum 30).</p>
+                <p>Choose a PDF or image in Study Materials. EduSow sends the original file directly to AI (maximum 30 MCQs).</p>
             </div>
 
             <label for="quizOutputLanguage">Quiz output language<select id="quizOutputLanguage"><option value="Auto-detect">Auto-detect from material</option><option value="English">English</option><option value="Bengali">বাংলা (Bengali)</option><option value="Hindi">हिन्दी (Hindi)</option><option value="Arabic">العربية (Arabic)</option><option value="Spanish">Español (Spanish)</option><option value="French">Français (French)</option><option value="Chinese">中文 (Chinese)</option><option value="Portuguese">Português (Portuguese)</option><option value="Russian">Русский (Russian)</option><option value="Urdu">اردو (Urdu)</option><option value="Japanese">日本語 (Japanese)</option><option value="Korean">한국어 (Korean)</option><option value="German">Deutsch (German)</option><option value="Indonesian">Bahasa Indonesia</option><option value="Turkish">Türkçe (Turkish)</option><option value="Vietnamese">Tiếng Việt (Vietnamese)</option><option value="Nepali">नेपाली (Nepali)</option><option value="Thai">ไทย (Thai)</option><option value="Italian">Italiano (Italian)</option><option value="Persian">فارسی (Persian)</option><option value="Punjabi">ਪੰਜਾਬੀ (Punjabi)</option><option value="Swahili">Kiswahili (Swahili)</option></select></label>
@@ -2686,14 +2674,6 @@ footer nav.footer-links a:focus-visible {
                 SUPABASE_URL,
                 SUPABASE_KEY
             );
-
-        // =========================================================
-        // PDF.JS
-        // =========================================================
-
-        pdfjsLib.GlobalWorkerOptions.workerSrc =
-            "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
-
 
         // =========================================================
         // GLOBAL VARIABLES
@@ -4261,10 +4241,9 @@ async function generateFlashcardsFromPDF(){
             queueStudyTogetherShare("flashcards", "EduSow flashcard set", { cards: flashcards });
         }
         function shareCurrentStudyMaterial() {
-            const text = String(extractedPDFText || document.getElementById("pdfExtractedText")?.value || "").trim();
-            if (text.length < 10) { alert("Extract your study material first."); return; }
             const files = [selectedPDFFile, ...(selectedImageFiles || [])].filter(Boolean).map(file => file.name).slice(0, 20);
-            queueStudyTogetherShare("study_material", files[0] || "Extracted study notes", { text: text.slice(0, 40000), sourceFiles: files });
+            if (!files.length) { alert("Choose a PDF or image first."); return; }
+            alert("Direct file sharing to Study Together is not connected to the new multimodal workflow yet. Your file is still available for Explain Materials, Quiz and Flashcards.");
         }
 
         // INITIALIZE
