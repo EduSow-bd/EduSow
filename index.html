@@ -1680,14 +1680,7 @@ button.success, .study-controls #studyStartBtn {
 button.danger, .study-controls .danger {
     background: linear-gradient(135deg,#e34d68,#c73553);
 }
-#pdfPageSelectionBox, .page-selection-box {
-    padding: 20px;
-    border: 1px solid #e5e0fa;
-    border-radius: 16px;
-    background: #fff;
-}
-.page-selection-box h4 { margin-bottom: 12px; color: #292545; }
-.page-mode-option { display: inline-flex; align-items: center; gap: 8px; margin: 7px 15px 7px 0; color: #5f5c76; font-size: 14px; }
+/* Page selection/extraction styles removed: uploads now go directly to AI. */
 /* Extraction UI styles removed: materials now go directly to multimodal AI. */
 /* Legacy extracted-text area styles removed. */
 input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible, .flashcard:focus-visible {
@@ -1912,7 +1905,6 @@ footer {
     .study-mode-switch { width: 100%; }
     .study-mode-btn { flex: 1; padding: 10px 9px; }
     .button-row button { max-width: 100%; }
-    #pdfExtractedText { min-height: 150px; }
 }
 
     
@@ -2237,7 +2229,7 @@ footer nav.footer-links a:focus-visible {
         <div class="toolkit-grid">
             <a class="toolkit-card toolkit-orange" href="#materials">
                 <span class="toolkit-icon">▧</span><span class="toolkit-card-arrow">↗</span>
-                <h3>Study Materials</h3><p>Upload PDFs and images, extract text, and prepare your material for studying.</p><span class="toolkit-link">Open materials <span>→</span></span>
+                <h3>Study Materials</h3><p>Upload PDFs and images and send them directly to AI for studying.</p><span class="toolkit-link">Open materials <span>→</span></span>
             </a>
             <a class="toolkit-card toolkit-cyan" href="#explainMaterialsLaunch">
                 <span class="toolkit-icon">🎓</span><span class="toolkit-card-arrow">↗</span>
@@ -2926,23 +2918,7 @@ function saveExplainLessonAsPDF()function saveExplainLessonAsPDF() {
         }
 
         // =========================================================
-        // PDF TEXT EXTRACTION
-        // =========================================================
-
-       
-
-function togglePDFPageSelection() {
-    const selectedMode = document.querySelector(
-        '#pdfPageSelectionBox input[name="pdfPageMode"]:checked'
-    )?.value || "all";
-
-    const rangeArea = document.getElementById("pdfPageRangeArea");
-    if (rangeArea) {
-        rangeArea.style.display = selectedMode === "selected" ? "block" : "none";
-    }
-}
-
-// The previous PDF.js/Tesseract extraction functions are intentionally removed.
+        // Direct multimodal AI replaces the old PDF text extraction workflow.
 // GENERATION LANGUAGE GUARD
 // Detect the dominant script in extracted material and prevent
 // the UI from displaying AI results in the wrong language.
