@@ -28,11 +28,6 @@
 
     <script src="learning-system.js"></script>
 
-    <!-- PDF.js -->
-    <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
-    
- <!-- OCR for scanned PDFs -->
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
     <style>
      /* =========================================================
@@ -2337,146 +2332,15 @@ footer nav.footer-links a:focus-visible {
 
 
                
-                <!-- ================= AI GENERATOR ================= -->
-
-                <div class="generator-box">
-
-                    <h3>📄 File Extraction</h3>
-
-                    <div class="ai-info">
-
-                        <strong>How it works:</strong>
-
-                        <p>
-                           Upload a PDF or image to extract its text, generate AI-powered quizzes and flashcards, and explore your study materials with AI explanations.
-                        </p>
-
-                    </div>
-
-
-                  
-<!-- ================= PDF PAGE SELECTION ================= -->
-
-<div class="button-row">
-    <button type="button" onclick="showPDFPageSelection()">
-        📖 Extract Text
-    </button>
+                <!-- DIRECT MULTIMODAL AI -->
+<div class="generator-box">
+<h3>📄 Study Material — Direct AI</h3>
+<div class="ai-info"><strong>No separate extraction step.</strong><p>Choose a PDF or image. EduSow sends the original material directly to AI for explanations, quizzes and flashcards. The AI reads visible text, diagrams, tables and equations.</p></div>
+<div id="directAIStatus" class="status" role="status">Choose a PDF or image to get started.</div>
+<div class="button-row"><button type="button" class="secondary" onclick="shareCurrentStudyMaterial()">👥 Share study material with a group</button></div>
 </div>
 
-<div id="pdfPageSelectionBox" class="page-selection-box" style="display:none; margin:15px 0;">
-    <h4>📄 Choose PDF Pages</h4>
-
-    <label class="page-mode-option">
-        <input
-            type="radio"
-            name="pdfPageMode"
-            value="all"
-            checked
-            onchange="togglePDFPageSelection()"
-        >
-        All pages
-    </label>
-
-    <label class="page-mode-option">
-        <input
-            type="radio"
-            name="pdfPageMode"
-            value="selected"
-            onchange="togglePDFPageSelection()"
-        >
-        Select specific pages
-    </label>
-
-    <div class="ocr-language-picker" style="margin-top:14px;">
-        <label for="ocrLanguages">OCR language</label>
-        <select id="ocrLanguages" size="1" aria-describedby="ocrLanguageHelp">
-            <option value="auto" selected>Auto-detect language</option>
-            <option value="eng">English</option>
-            <option value="ben">Bengali</option>
-            <option value="hin">Hindi</option>
-            <option value="urd">Urdu</option>
-            <option value="ara">Arabic</option>
-            <option value="spa">Spanish</option>
-            <option value="fra">French</option>
-            <option value="deu">German</option>
-            <option value="por">Portuguese</option>
-            <option value="rus">Russian</option>
-            <option value="chi_sim">Chinese (Simplified)</option>
-            <option value="chi_tra">Chinese (Traditional)</option>
-            <option value="jpn">Japanese</option>
-            <option value="kor">Korean</option>
-            <option value="ind">Indonesian</option>
-            <option value="tur">Turkish</option>
-            <option value="vie">Vietnamese</option>
-            <option value="nep">Nepali</option>
-            <option value="tha">Thai</option>
-            <option value="ita">Italian</option>
-            <option value="fas">Persian</option>
-            <option value="pan">Punjabi</option>
-            <option value="tam">Tamil</option>
-            <option value="tel">Telugu</option>
-            <option value="mar">Marathi</option>
-            <option value="guj">Gujarati</option>
-            <option value="kan">Kannada</option>
-            <option value="mal">Malayalam</option>
-            <option value="sin">Sinhala</option>
-            <option value="ell">Greek</option>
-            <option value="ukr">Ukrainian</option>
-            <option value="heb">Hebrew</option>
-            <option value="nld">Dutch</option>
-            <option value="pol">Polish</option>
-            <option value="ron">Romanian</option>
-            <option value="ces">Czech</option>
-            <option value="hun">Hungarian</option>
-            <option value="swe">Swedish</option>
-            <option value="fin">Finnish</option>
-            <option value="dan">Danish</option>
-            <option value="nor">Norwegian</option>
-            <option value="cat">Catalan</option>
-            <option value="srp">Serbian</option>
-            <option value="bul">Bulgarian</option>        </select>
-        <small id="ocrLanguageHelp">Auto-detect uses the PDF's readable text when available. For scanned pages, EduSow selects a suitable OCR language automatically. You can choose any language manually.</small>
-    </div>
-
-    <div id="pdfPageRangeArea" style="display:none; margin-top:12px;">
-        <label for="pdfPageRange">Page numbers or ranges</label>
-        <input
-            type="text"
-            id="pdfPageRange"
-            placeholder="e.g. 1-5, 8, 10-12"
-            autocomplete="off"
-        >
-        <small>Separate pages or ranges with commas, for example: 1-5, 8, 10-12.</small>
-    </div>
-
-    <button
-        type="button"
-        onclick="startPDFExtraction()"
-        style="margin-top:12px;"
-    >
-        Start Extraction
-    </button>
-</div>
-
-                    <div
-                        id="pdfExtractionStatus"
-                        class="status"
-                    ></div>
-
-
-                    <div
-                        id="pdfInfo"
-                        class="ai-info hidden"
-                    ></div>
-
-
-                    <textarea
-                        id="pdfExtractedText"
-                        placeholder="Extracted PDF text will appear here..."
-                    ></textarea>
-                    <div class="button-row"><button type="button" class="secondary" onclick="shareCurrentStudyMaterial()">👥 Share study material with a group</button></div>
-
-                    <!-- EXPLAIN MATERIALS -->
+<!-- EXPLAIN MATERIALS -->
                     <div id="explainMaterialsLaunch" class="explain-materials-launch">
                         <h3>🎓 Explain Materials</h3>
                         <p>Upload a PDF or image and extract its text to create a guided interactive AI lesson. After the lesson appears, ask EduSow follow-up questions below the slides, such as “explain this more simply,” “why does this work?” or “give another example.” Your question stays connected to your material and the slide you are viewing.</p>
@@ -2873,62 +2737,22 @@ footer nav.footer-links a:focus-visible {
         // =========================================================
 
         fileInput.addEventListener("change", function () {
-            const files = Array.from(this.files || []);
-            // Keep previously selected images when the user opens the picker again
-            // to add more. Clearing the native input lets the same file be added later.
-            this.value = "";
-            if (!files.length) return;
+ const files=Array.from(this.files||[]);this.value="";if(!files.length)return;
+ const isPDF=f=>f.type==="application/pdf"||f.name.toLowerCase().endsWith(".pdf");
+ const isImage=f=>/^image\/(jpeg|png|webp)$/.test(f.type)||/\.(jpe?g|png|webp)$/i.test(f.name);
+ if(files.some(f=>!isPDF(f)&&!isImage(f))){showStatus("uploadStatus","Choose PDF, JPG, PNG or WebP files.",true);return;}
+ if(files.some(isPDF)&&(files.length>1||files.some(f=>!isPDF(f)))){showStatus("uploadStatus","Choose one PDF at a time. Multiple images can be selected together.",true);return;}
+ selectedImageFiles=files.every(isImage)?files:[];selectedPDFFile=isPDF(files[0])?files[0]:(selectedImageFiles[0]||null);
+ extractedPDFText="";generatedQuiz=[];completedQuizScore=null;activeLearningSubject=null;
+ if(window.EduSowLearning?.setActiveSubjectContext)window.EduSowLearning.setActiveSubjectContext(null);
+ setExplainMaterialsAvailable(!!selectedPDFFile);
+ const mb=files.reduce((s,f)=>s+f.size,0)/(1024*1024);
+ selectedFileName.textContent=files.length===1?"Selected: "+files[0].name:files.length+" images selected";
+ const status=document.getElementById("directAIStatus");if(status)status.textContent="Ready to send "+files.length+" file(s) directly to AI ("+mb.toFixed(2)+" MB total).";
+ showStatus("uploadStatus","Material selected. Choose Explain Materials, Generate MCQs or Generate Flashcards — no extraction step is needed.",false);
+});
 
-            const pagePanel = document.getElementById("pdfPageSelectionBox");
-            if (pagePanel) pagePanel.style.display = "none";
-
-            const isPDFFile = file => file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
-            const isImageFile = file => /^image\/(jpeg|png)$/.test(file.type) || /\.(jpe?g|png)$/i.test(file.name);
-            if (files.some(file => !isPDFFile(file) && !isImageFile(file))) {
-                showStatus("uploadStatus", "Unsupported file. Please choose PDF, JPG, JPEG, or PNG files.", true);
-                return;
-            }
-
-            const hasPDF = files.some(isPDFFile);
-            const hasImages = files.some(isImageFile);
-            if ((hasPDF && (files.length > 1 || selectedImageFiles.length > 0)) || (hasImages && selectedPDFFile && !selectedImageFiles.length && isPDFFile(selectedPDFFile))) {
-                showStatus("uploadStatus", "Choose one PDF by itself, or add JPG/PNG images together. PDFs and images cannot be mixed.", true);
-                return;
-            }
-
-            extractedPDFText = "";
-            setExplainMaterialsAvailable(false);
-            activeLearningSubject = null;
-            if (window.EduSowLearning?.setActiveSubjectContext) {
-                window.EduSowLearning.setActiveSubjectContext(null);
-            }
-
-            if (hasPDF) {
-                selectedPDFFile = files[0];
-                selectedImageFiles = [];
-                selectedFileName.textContent = "Selected PDF: " + files[0].name;
-                showStatus("uploadStatus", "PDF selected successfully.", false);
-            } else if (hasImages) {
-                const existingKeys = new Set(selectedImageFiles.map(file => file.name + "|" + file.size + "|" + file.lastModified));
-                const newImages = files.filter(file => {
-                    const key = file.name + "|" + file.size + "|" + file.lastModified;
-                    if (existingKeys.has(key)) return false;
-                    existingKeys.add(key);
-                    return true;
-                });
-                selectedImageFiles = [...selectedImageFiles, ...newImages];
-                selectedPDFFile = selectedImageFiles[0] || null;
-                selectedFileName.textContent = selectedImageFiles.length + " images selected: " +
-                    selectedImageFiles.map(file => file.name).join(", ");
-                showStatus("uploadStatus", newImages.length
-                    ? selectedImageFiles.length + " image(s) ready. You can choose files again to add more; all selected images will be extracted in order."
-                    : "Those images are already selected. Choose different images or continue with extraction.", false);
-            }
-            console.log("Selected study materials:", files, "Current image selection:", selectedImageFiles);
-        });
-        
-        // =========================================================
-        // SAVED SUBJECT PICKER — loads the selected PDF into the
+// SAVED SUBJECT PICKER// SAVED SUBJECT PICKER — loads the selected PDF into the
         // existing homepage Study Materials extraction workflow.
         // =========================================================
         let savedSubjectPickerLoad=null,savedSubjectPickerItems=null;
@@ -2951,47 +2775,23 @@ footer nav.footer-links a:focus-visible {
         }
 
         async function loadSavedSubjectIntoMaterials(subjectId) {
-            const status = document.getElementById("savedSubjectStatus");
-            if (!subjectId) return;
-            const picker = document.getElementById("savedSubjectSelect");
-            if (picker) picker.disabled = true;
-            if (status) status.textContent = "Loading the saved PDF into Study Materials…";
-            try {
-                const saved = await window.EduSowLearning.downloadLearningSubjectFile(subjectId);
-                const subject = saved.subject;
-                const file = new File([saved.blob], subject.file_name, { type: "application/pdf" });
-                activeLearningSubject = subject;
-                selectedPDFFile = file;
-                selectedImageFiles = [];
-                extractedPDFText = "";
-                generatedQuiz = [];
-                completedQuizScore = null;
-                setExplainMaterialsAvailable(false);
-                selectedFileName.textContent = "Selected saved subject: " + subject.name + " — " + subject.file_name;
-                showStatus("uploadStatus", "Saved PDF loaded successfully. Choose the pages you want to extract below.", false);
-                const panel = document.getElementById("pdfPageSelectionBox");
-                if (panel) {
-                    panel.style.display = "block";
-                    const allOption = panel.querySelector('input[name="pdfPageMode"][value="all"]');
-                    const selectedOption = panel.querySelector('input[name="pdfPageMode"][value="selected"]');
-                    if (selectedOption) selectedOption.checked = true;
-                    else if (allOption) allOption.checked = true;
-                    const range = document.getElementById("pdfPageRange");
-                    if (range) range.value = "1-" + subject.page_count;
-                    if (typeof togglePDFPageSelection === "function") togglePDFPageSelection();
-                }
-                const materials = document.getElementById("materials");
-                if (materials) materials.scrollIntoView({ behavior: "smooth", block: "start" });
-                if (status) status.textContent = subject.name + " is ready. Select or adjust the page range, then extract.";
-            } catch (error) {
-                console.error("Saved subject PDF could not be loaded:", error);
-                if (status) status.textContent = error.message || "Could not load this saved PDF.";
-            } finally {
-                if (picker) picker.disabled = false;
-            }
-        }
+ const status=document.getElementById("savedSubjectStatus");if(!subjectId)return;
+ const picker=document.getElementById("savedSubjectSelect");if(picker)picker.disabled=true;
+ if(status)status.textContent="Loading saved study material…";
+ try{
+  const saved=await window.EduSowLearning.downloadLearningSubjectFile(subjectId),subject=saved.subject;
+  selectedPDFFile=new File([saved.blob],subject.file_name,{type:"application/pdf"});selectedImageFiles=[];activeLearningSubject=subject;
+  extractedPDFText="";generatedQuiz=[];completedQuizScore=null;setExplainMaterialsAvailable(true);
+  selectedFileName.textContent="Selected saved subject: "+subject.name+" — "+subject.file_name;
+  showStatus("uploadStatus","Saved PDF is ready. It will be sent directly to AI when you choose a study tool.",false);
+  const direct=document.getElementById("directAIStatus");if(direct)direct.textContent="Saved subject ready for direct AI processing.";
+  document.getElementById("materials")?.scrollIntoView({behavior:"smooth",block:"start"});
+  if(status)status.textContent=subject.name+" is ready for direct AI processing.";
+ }catch(error){console.error(error);if(status)status.textContent=error.message||"Could not load this saved subject.";}
+ finally{if(picker)picker.disabled=false;}
+}
 
-        const savedSubjectPicker = document.getElementById("savedSubjectSelect");
+const savedSubjectPicker = document.getElementById("savedSubjectSelect");
         if (savedSubjectPicker) {
             savedSubjectPicker.addEventListener("change", event => {
                 loadSavedSubjectIntoMaterials(event.target.value);
@@ -3016,360 +2816,42 @@ footer nav.footer-links a:focus-visible {
 
     
         // =========================================================
-        // OCR HELPER FOR SCANNED PDF PAGES
-        // =========================================================
+        // DIRECT MULTIMODAL FILE HANDLING
+const MAX_DIRECT_AI_BYTES=4*1024*1024;
+function getSelectedStudyFiles(){
+ if(selectedPDFFile&&(selectedPDFFile.type==="application/pdf"||selectedPDFFile.name.toLowerCase().endsWith(".pdf")))return [selectedPDFFile];
+ return selectedImageFiles.length?[...selectedImageFiles]:(selectedPDFFile?[selectedPDFFile]:[]);
+}
+function readFileAsBase64(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>{const v=String(reader.result||""),i=v.indexOf(",");if(i<0)return reject(new Error("Could not encode file."));resolve(v.slice(i+1));};reader.onerror=()=>reject(new Error("Could not read "+file.name));reader.readAsDataURL(file);});}
+async function invokeMultimodalStudy(action,extra={}){
+ const files=getSelectedStudyFiles();if(!files.length)throw new Error("Please choose a PDF or image first.");
+ const total=files.reduce((s,f)=>s+f.size,0);if(total>MAX_DIRECT_AI_BYTES)throw new Error("Direct AI upload is currently limited to 4 MB total. The 50 MB storage-based upload upgrade is not finished yet.");
+ const payload=[];for(const file of files){const mimeType=file.type||(file.name.toLowerCase().endsWith(".pdf")?"application/pdf":"image/jpeg");if(!["application/pdf","image/jpeg","image/png","image/webp"].includes(mimeType))throw new Error("Unsupported file type: "+file.name);payload.push({mimeType,fileBase64:await readFileAsBase64(file),fileName:file.name});}
+ const {data,error}=await supabaseClient.functions.invoke("multimodal-study",{body:{action,files:payload,...extra}});
+ if(error){let msg=error.message||"AI request failed.";try{const detail=await error.context?.json();if(detail?.error)msg=detail.error;}catch(_){}throw new Error(msg);}
+ if(!data||data.success!==true)throw new Error(data?.error||"AI could not process this material.");return data;
+}
 
-       
+async function generateMaterialExplanation(){
+ const button=document.getElementById("explainMaterialsButton"),presentation=document.getElementById("explainPresentation");
+ const language=getSelectedOutputLanguage("explainLanguage","explainCustomLanguage")||"Auto-detect",detail=document.getElementById("explainDetail")?.value||"simple";
+ if(!getSelectedStudyFiles().length){setExplainStatus("Please choose a PDF or image first.",true);return;}
+ explainSourceText="Direct AI source: "+getSelectedStudyFiles().map(f=>f.name).join(", ");explainFollowupHistory=[];
+ const messages=document.getElementById("explainFollowupMessages");if(messages)messages.innerHTML='<p class="explain-followup-empty">Your questions and answers will appear here.</p>';
+ if(button){button.disabled=true;button.textContent="⏳ Building your lesson…";}if(presentation)presentation.hidden=true;
+ setExplainStatus("EduSow is sending the original file directly to multimodal AI…");
+ try{
+  const data=await invokeMultimodalStudy("explain",{outputLanguage:language,detail});
+  if(!Array.isArray(data.slides)||!data.slides.length)throw new Error("AI response did not contain a valid lesson.");
+  explainLesson=data;explainSlideIndex=0;explainMode="slides";renderExplainLesson();if(presentation)presentation.hidden=false;
+  setExplainStatus("Your interactive lesson is ready. The original PDF/image was analysed directly by AI.");
+  if(window.EduSowLearning?.recordLearningActivity)window.EduSowLearning.recordLearningActivity("lesson_completed",{title:"Explanation: "+(selectedPDFFile?.name||"Study material")}).catch(e=>console.warn(e));
+  presentation?.scrollIntoView({behavior:"smooth",block:"start"});
+ }catch(error){console.error(error);setExplainStatus(error.message||"Could not create the lesson.",true);}
+ finally{if(button){button.disabled=false;button.textContent="✨ Explain Materials";}}
+}
 
-        // =========================================================
-        // OCR HELPER - TWO REUSABLE WORKERS
-        // =========================================================
-
-        let sharedOCRWorkers = null;
-        let sharedOCRWorkersPromise = null;
-        let sharedOCRLanguageCode = null;
-        let detectedOCRLanguageCode = null;
-
-        function getSelectedOCRLanguageCode() {
-            const selector = document.getElementById("ocrLanguages");
-            const selected = selector?.value || "auto";
-            if (selected === "auto") {
-                // Text PDFs are detected from their native text layer. If every page is
-                // scanned, bilingual OCR is the safest fallback until text is available.
-                return detectedOCRLanguageCode || "eng+ben";
-            }
-            return selected;
-        }
-
-        async function getSharedOCRWorkers() {
-            const requestedLanguageCode = getSelectedOCRLanguageCode();
-
-            if (sharedOCRLanguageCode && sharedOCRLanguageCode !== requestedLanguageCode) {
-                const oldWorkers = sharedOCRWorkers;
-                sharedOCRWorkers = null;
-                sharedOCRWorkersPromise = null;
-                sharedOCRLanguageCode = null;
-                if (oldWorkers) {
-                    await Promise.all(oldWorkers.map(worker => worker.terminate().catch(() => {})));
-                }
-            }
-
-            if (sharedOCRWorkers) {
-                return sharedOCRWorkers;
-            }
-
-            if (!sharedOCRWorkersPromise) {
-                sharedOCRLanguageCode = requestedLanguageCode;
-                showStatus(
-                    "pdfExtractionStatus",
-                    `Loading OCR language data (${requestedLanguageCode.replace(/\+/g, ", ")})...`,
-                    false
-                );
-
-                // Create two reusable workers so separate scanned PDF pages can be
-                // be recognized concurrently. Both use the same language and OCR settings.
-                const createReusableWorker = () => Tesseract.createWorker(
-                    requestedLanguageCode,
-                    1,
-                    {
-                        logger: message => {
-                            if (message.status === "recognizing text") {
-                                const percent = Math.round((message.progress || 0) * 100);
-                                showStatus(
-                                    "pdfExtractionStatus",
-                                    `OCR progress: ${percent}%`,
-                                    false
-                                );
-                            }
-                        }
-                    }
-                );
-
-                sharedOCRWorkersPromise = Promise.allSettled([
-                    createReusableWorker(),
-                    createReusableWorker()
-                ]).then(async results => {
-                    const readyWorkers = results
-                        .filter(result => result.status === "fulfilled")
-                        .map(result => result.value);
-                    const failedWorker = results.find(result => result.status === "rejected");
-
-                    if (failedWorker) {
-                        await Promise.all(
-                            readyWorkers.map(worker => worker.terminate().catch(() => {}))
-                        );
-                        throw failedWorker.reason;
-                    }
-
-                    sharedOCRWorkers = readyWorkers;
-                    return sharedOCRWorkers;
-                }).catch(error => {
-                    sharedOCRWorkersPromise = null;
-                    sharedOCRLanguageCode = null;
-                    throw error;
-                });
-            }
-
-            return sharedOCRWorkersPromise;
-        }
-
-        async function recognizePDFPage(
-            page,
-            pageNumber,
-            totalPages,
-            worker
-        ) {
-            const scale = 1.0;
-            const viewport = page.getViewport({ scale });
-
-            const canvas = document.createElement("canvas");
-            const context = canvas.getContext("2d");
-
-            canvas.width = Math.ceil(viewport.width);
-            canvas.height = Math.ceil(viewport.height);
-
-            try {
-                await page.render({
-                    canvasContext: context,
-                    viewport: viewport
-                }).promise;
-
-                const result = await worker.recognize(canvas);
-
-                return result.data.text || "";
-
-            } finally {
-                canvas.width = 0;
-                canvas.height = 0;
-            }
-        }
-
-
-
-
-        // EXPLAIN MATERIALS: interactive slide lessons.
-        let explainLesson = null;
-        let explainSlideIndex = 0;
-        let explainSourceText = "";
-        let explainFollowupHistory = [];
-        let explainFollowupBusy = false;
-
-        function setExplainMaterialsAvailable(available) {
-            const launch = document.getElementById("explainMaterialsLaunch");
-            const presentation = document.getElementById("explainPresentation");
-            const button = document.getElementById("explainMaterialsButton");
-            // Keep the feature visible before a file is selected; only enable generation after extraction.
-            if (launch) launch.hidden = false;
-            if (button) button.disabled = !available;
-            if (!available) {
-                if (presentation) presentation.hidden = true;
-                explainLesson = null;
-                explainSlideIndex = 0;
-                const savePdfButton = document.getElementById("saveExplainLessonPdf");
-                if (savePdfButton) savePdfButton.hidden = true;
-                explainSourceText = "";
-                explainFollowupHistory = [];
-                const followupMessages = document.getElementById("explainFollowupMessages");
-                if (followupMessages) followupMessages.innerHTML = '<p class="explain-followup-empty">Your questions and answers will appear here.</p>';
-
-                const status = document.getElementById("explainMaterialsStatus");
-                if (status) { status.hidden = true; status.textContent = ""; }
-            }
-        }
-
-        function setExplainStatus(message, isError = false) {
-            const status = document.getElementById("explainMaterialsStatus");
-            if (!status) return;
-            status.hidden = false;
-            status.textContent = message;
-            status.style.background = isError ? "#fef2f2" : "#eff6ff";
-            status.style.color = isError ? "#b91c1c" : "#1d4ed8";
-            status.style.borderColor = isError ? "#fecaca" : "#bfdbfe";
-        }
-
-
-        // Prepare a small set of original page images for Gemini Vision.
-        // This is separate from OCR: native PDF text extraction and both OCR workers stay unchanged.
-        const MAX_EXPLAIN_VISUAL_PAGES = 5;
-        const MAX_EXPLAIN_VISUAL_BYTES = 1700000;
-
-        async function fileToExplainVisionImage(file) {
-            const objectUrl = URL.createObjectURL(file);
-            try {
-                const image = new Image();
-                image.decoding = "async";
-                image.src = objectUrl;
-                await new Promise((resolve, reject) => {
-                    image.onload = resolve;
-                    image.onerror = () => reject(new Error("The selected image could not be opened."));
-                });
-                const maxDimension = 1280;
-                const scale = Math.min(1, maxDimension / Math.max(image.naturalWidth, image.naturalHeight));
-                const canvas = document.createElement("canvas");
-                canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-                canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
-                const context = canvas.getContext("2d");
-                if (!context) throw new Error("Visual page processing is unavailable in this browser.");
-                context.fillStyle = "#ffffff";
-                context.fillRect(0, 0, canvas.width, canvas.height);
-                context.drawImage(image, 0, 0, canvas.width, canvas.height);
-                const dataUrl = canvas.toDataURL("image/jpeg", 0.68);
-                return { mimeType: "image/jpeg", imageBase64: dataUrl.split(",")[1] };
-            } finally {
-                URL.revokeObjectURL(objectUrl);
-            }
-        }
-
-        async function collectExplainVisualPages() {
-            const images = [];
-            let omittedCount = 0;
-            let totalChars = 0;
-            const isPDF = selectedPDFFile && (
-                selectedPDFFile.type === "application/pdf" ||
-                selectedPDFFile.name.toLowerCase().endsWith(".pdf")
-            );
-
-            if (isPDF) {
-                const pdf = await pdfjsLib.getDocument({ data: await selectedPDFFile.arrayBuffer() }).promise;
-                const selectedMode = document.querySelector(
-                    '#pdfPageSelectionBox input[name="pdfPageMode"]:checked'
-                )?.value || "all";
-                let pageNumbers;
-                if (selectedMode === "all") {
-                    pageNumbers = Array.from({ length: pdf.numPages }, (_, index) => index + 1);
-                } else {
-                    const rangeText = document.getElementById("pdfPageRange")?.value.trim() || "";
-                    if (!rangeText) throw new Error("The selected PDF page range is empty.");
-                    const pageSet = new Set();
-                    for (const part of rangeText.split(",")) {
-                        const match = part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);
-                        if (!match) throw new Error("The selected PDF page range is invalid.");
-                        const first = Number(match[1]);
-                        const last = match[2] ? Number(match[2]) : first;
-                        if (first < 1 || last < first || last > pdf.numPages) {
-                            throw new Error("The selected PDF page range is outside the document.");
-                        }
-                        for (let page = first; page <= last; page++) pageSet.add(page);
-                    }
-                    pageNumbers = [...pageSet].sort((a, b) => a - b);
-                }
-
-                omittedCount = Math.max(0, pageNumbers.length - MAX_EXPLAIN_VISUAL_PAGES);
-                pageNumbers = pageNumbers.slice(0, MAX_EXPLAIN_VISUAL_PAGES);
-                for (const pageNumber of pageNumbers) {
-                    const page = await pdf.getPage(pageNumber);
-                    const baseViewport = page.getViewport({ scale: 1 });
-                    const scale = Math.min(1.5, 1280 / Math.max(baseViewport.width, baseViewport.height));
-                    const viewport = page.getViewport({ scale });
-                    const canvas = document.createElement("canvas");
-                    canvas.width = Math.ceil(viewport.width);
-                    canvas.height = Math.ceil(viewport.height);
-                    const context = canvas.getContext("2d");
-                    if (!context) throw new Error("PDF page rendering is unavailable.");
-                    try {
-                        await page.render({ canvasContext: context, viewport }).promise;
-                        const imageBase64 = canvas.toDataURL("image/jpeg", 0.68).split(",")[1];
-                        if (totalChars + imageBase64.length > MAX_EXPLAIN_VISUAL_BYTES) {
-                            omittedCount += pageNumbers.length - images.length;
-                            break;
-                        }
-                        images.push({ pageNumber, label: "PDF page " + pageNumber, mimeType: "image/jpeg", imageBase64 });
-                        totalChars += imageBase64.length;
-                    } finally {
-                        canvas.width = 0;
-                        canvas.height = 0;
-                    }
-                }
-            } else {
-                const files = selectedImageFiles.length ? [...selectedImageFiles] : (selectedPDFFile ? [selectedPDFFile] : []);
-                omittedCount = Math.max(0, files.length - MAX_EXPLAIN_VISUAL_PAGES);
-                for (let index = 0; index < Math.min(files.length, MAX_EXPLAIN_VISUAL_PAGES); index++) {
-                    const file = files[index];
-                    const payload = await fileToExplainVisionImage(file);
-                    if (totalChars + payload.imageBase64.length > MAX_EXPLAIN_VISUAL_BYTES) {
-                        omittedCount += files.length - index;
-                        break;
-                    }
-                    images.push({
-                        pageNumber: index + 1,
-                        label: "Image " + (index + 1) + ": " + file.name,
-                        mimeType: payload.mimeType,
-                        imageBase64: payload.imageBase64
-                    });
-                    totalChars += payload.imageBase64.length;
-                }
-            }
-            return { images, omittedCount };
-        }
-
-        async function generateMaterialExplanation() {
-            const text = (extractedPDFText || document.getElementById("pdfExtractedText")?.value || "").trim();
-            if (text.length < 10) {
-                setExplainStatus("Please extract readable study material or a maths question first.", true);
-                return;
-            }
-            const button = document.getElementById("explainMaterialsButton");
-            const presentation = document.getElementById("explainPresentation");
-            const language = getSelectedOutputLanguage("explainLanguage", "explainCustomLanguage") || "Auto-detect";
-            const detail = document.getElementById("explainDetail")?.value || "simple";
-            explainSourceText = text;
-            explainFollowupHistory = [];
-            const followupMessages = document.getElementById("explainFollowupMessages");
-            if (followupMessages) followupMessages.innerHTML = '<p class="explain-followup-empty">Your questions and answers will appear here.</p>';
-            if (button) { button.disabled = true; button.textContent = "⏳ Building your lesson…"; }
-            if (presentation) presentation.hidden = true;
-            setExplainStatus("EduSow is organizing the material into a lesson. This may take a little while…");
-            try {
-                let visualPages = [];
-                let omittedVisualPages = 0;
-                try {
-                    const visualResult = await collectExplainVisualPages();
-                    visualPages = visualResult.images;
-                    omittedVisualPages = visualResult.omittedCount;
-                } catch (visualError) {
-                    // Preserve the original text-only lesson path if page rendering fails.
-                    console.warn("Explain Materials visual-page preparation failed; continuing with extracted text.", visualError);
-                }
-
-                setExplainStatus(visualPages.length
-                    ? `EduSow is analysing the text and ${visualPages.length} original page visual(s)…`
-                    : "EduSow is organizing the extracted text into a lesson…");
-
-                const { data, error } = await supabaseClient.functions.invoke("explain-materials", {
-                    body: { text, language, detail, images: visualPages }
-                });
-                if (error) throw error;
-                if (!data || !Array.isArray(data.slides) || !data.slides.length) {
-                    throw new Error(data?.error || "The AI response did not contain a valid lesson.");
-                }
-                explainLesson = data;
-                if (window.EduSowLearning?.recordLearningActivity) {
-                    window.EduSowLearning.recordLearningActivity("lesson_completed", {
-                        title: "Explanation: " + (selectedPDFFile?.name || "Study material")
-                    }).catch(error => console.warn("Explanation activity could not be saved:", error));
-                }
-                explainSlideIndex = 0;
-
-                explainMode = "slides";
-                renderExplainLesson();
-                if (presentation) presentation.hidden = false;
-                setExplainStatus(
-                    omittedVisualPages
-                        ? `Your interactive lesson is ready. EduSow analysed ${visualPages.length} page visual(s); ${omittedVisualPages} additional page(s) were not included in visual analysis. Move through the slides one concept at a time.`
-                        : visualPages.length
-                            ? "Your interactive lesson is ready, with visual page analysis. Move through the slides one concept at a time."
-                            : "Your interactive lesson is ready. Move through the slides one concept at a time."
-                );
-                presentation?.scrollIntoView({ behavior: "smooth", block: "start" });
-            } catch (error) {
-                console.error("Explain Materials error:", error);
-                setExplainStatus("Could not create the lesson. " + (error?.message || "Please try again in a moment."), true);
-            } finally {
-                if (button) { button.disabled = false; button.textContent = "✨ Explain Materials"; }
-            }
-        }
-
-        function renderExplainFollowupMessage(role, text) {
+function renderExplainFollowupMessagefunction renderExplainFollowupMessage(role, text) {
             const container = document.getElementById("explainFollowupMessages");
             if (!container) return;
             container.querySelector(".explain-followup-empty")?.remove();
@@ -3392,74 +2874,26 @@ footer nav.footer-links a:focus-visible {
             document.getElementById("explainFollowupForm")?.requestSubmit();
         }
 
-        async function submitExplainFollowup(event) {
-            event?.preventDefault();
-            if (explainFollowupBusy) return;
-            const input = document.getElementById("explainFollowupInput");
-            const send = document.getElementById("explainFollowupSend");
-            const question = String(input?.value || "").trim();
-            if (!question) return;
-            if (!explainLesson || !explainSourceText) {
-                setExplainStatus("Create a lesson first, then ask a follow-up question.", true);
-                return;
-            }
-            if (question.length > 1500) {
-                setExplainStatus("Please keep your question under 1,500 characters.", true);
-                return;
-            }
-            const slide = explainLesson.slides?.[explainSlideIndex] || {};
-            const context = "Lesson: " + (explainLesson.title || "") +
-                "\nCurrent slide (" + (explainSlideIndex + 1) + "): " + (slide.title || "") +
-                "\nSlide explanation: " + (slide.explanation || "") +
-                "\nSlide key points: " + (Array.isArray(slide.keyPoints) ? slide.keyPoints.join("; ") : "") +
-                "\nSlide example: " + (slide.example || "");
-            const language = getSelectedOutputLanguage("explainLanguage", "explainCustomLanguage") || explainLesson.language || "Auto-detect";
-            explainFollowupBusy = true;
-            if (send) { send.disabled = true; send.textContent = "Thinking…"; }
-            if (input) input.disabled = true;
-            renderExplainFollowupMessage("user", question);
-            if (input) input.value = "";
-            const pending = renderExplainFollowupMessage("assistant", "Thinking through your question…");
-            try {
-                const { data, error } = await supabaseClient.functions.invoke("explain-materials", {
-                    body: {
-                        action: "followup",
-                        question,
-                        sourceText: explainSourceText.slice(0, 50000),
-                        lessonContext: context.slice(0, 9000),
-                        lessonTitle: explainLesson.title || "",
-                        language,                        detail: document.getElementById("explainDetail")?.value || "simple",
-                        history: explainFollowupHistory.slice(-8)
-                    }
-                });
-                if (error) throw error;
-                if (!data || typeof data.answer !== "string" || !data.answer.trim()) {
-                    throw new Error(data?.error || "EduSow could not create an answer.");
-                }
-                if (pending) {
-                    pending.replaceChildren();
-                    const label = document.createElement("strong");
-                    label.textContent = "EduSow";
-                    pending.appendChild(label);
-                    pending.appendChild(document.createTextNode(data.answer.trim()));
-                }
-                explainFollowupHistory.push({ role: "user", text: question }, { role: "assistant", text: data.answer.trim() });
-                explainFollowupHistory = explainFollowupHistory.slice(-8);
-                const container = document.getElementById("explainFollowupMessages");
-                if (container) container.scrollTop = container.scrollHeight;
-            } catch (error) {
-                console.error("Explain Materials follow-up error:", error);
-                if (pending) pending.remove();
-                renderExplainFollowupMessage("assistant", "I couldn't answer that just now. Please try again. " + (error?.message || ""));
-                if (input) input.value = question;
-            } finally {
-                explainFollowupBusy = false;
-                if (send) { send.disabled = false; send.textContent = "Ask EduSow"; }
-                if (input) { input.disabled = false; input.focus(); }
-            }
-        }
+        async function submitExplainFollowup(event){
+ event?.preventDefault();if(explainFollowupBusy)return;
+ const input=document.getElementById("explainFollowupInput"),send=document.getElementById("explainFollowupSend"),question=String(input?.value||"").trim();
+ if(!question)return;if(!explainLesson){setExplainStatus("Create a lesson first, then ask a follow-up question.",true);return;}
+ if(question.length>1500){setExplainStatus("Please keep your question under 1,500 characters.",true);return;}
+ const slide=explainLesson.slides?.[explainSlideIndex]||{},context="Lesson: "+(explainLesson.title||"")+"\nCurrent slide: "+(slide.title||"")+"\nExplanation: "+(slide.explanation||"")+"\nKey points: "+(slide.keyPoints||[]).join("; ")+"\nExample: "+(slide.example||"");
+ const language=getSelectedOutputLanguage("explainLanguage","explainCustomLanguage")||"Auto-detect";
+ explainFollowupBusy=true;if(send){send.disabled=true;send.textContent="Thinking…";}if(input)input.disabled=true;
+ renderExplainFollowupMessage("user",question);if(input)input.value="";
+ const pending=renderExplainFollowupMessage("assistant","Thinking through your question…");
+ try{
+  const data=await invokeMultimodalStudy("followup",{question,lessonContext:context.slice(0,9000),language,detail:document.getElementById("explainDetail")?.value||"simple",history:explainFollowupHistory.slice(-8)});
+  if(typeof data.answer!=="string"||!data.answer.trim())throw new Error("EduSow could not create an answer.");
+  if(pending){pending.replaceChildren();const label=document.createElement("strong");label.textContent="EduSow";pending.appendChild(label);pending.appendChild(document.createTextNode(data.answer.trim()));}
+  explainFollowupHistory.push({role:"user",text:question},{role:"assistant",text:data.answer.trim()});explainFollowupHistory=explainFollowupHistory.slice(-8);
+ }catch(error){if(pending)pending.remove();renderExplainFollowupMessage("assistant","I couldn't answer that just now. "+(error.message||""));if(input)input.value=question;}
+ finally{explainFollowupBusy=false;if(send){send.disabled=false;send.textContent="Ask EduSow";}if(input){input.disabled=false;input.focus();}}
+}
 
-        function saveExplainLessonAsPDF() {
+function saveExplainLessonAsPDF()function saveExplainLessonAsPDF() {
             if (!explainLesson || !Array.isArray(explainLesson.slides) || !explainLesson.slides.length) {
                 setExplainStatus("Create a lesson before saving it as a PDF.", true);
                 return;
@@ -3528,420 +2962,7 @@ function togglePDFPageSelection() {
     }
 }
 
-function showPDFPageSelection() {
-    if (!selectedPDFFile) {
-        showStatus("pdfExtractionStatus", "Please select a PDF, JPG, or PNG file first.", true);
-        return;
-    }
-
-    const fileName = selectedPDFFile.name.toLowerCase();
-    const isPDF = selectedPDFFile.type === "application/pdf" || fileName.endsWith(".pdf");
-
-    // Images do not have pages to select, so send them straight to OCR.
-    if (!isPDF) {
-        const panel = document.getElementById("pdfPageSelectionBox");
-        if (panel) panel.style.display = "none";
-        extractSelectedImage();
-        return;
-    }
-
-    const panel = document.getElementById("pdfPageSelectionBox");
-    if (!panel) {
-        showStatus("pdfExtractionStatus", "Page-selection controls could not be found.", true);
-        return;
-    }
-
-    panel.style.display = "block";
-    const allPagesOption = panel.querySelector('input[name="pdfPageMode"][value="all"]');
-    if (allPagesOption) allPagesOption.checked = true;
-
-    const rangeInput = document.getElementById("pdfPageRange");
-    if (rangeInput) rangeInput.value = "";
-
-    togglePDFPageSelection();
-    panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
-}
-
-function startPDFExtraction() {
-    if (!selectedPDFFile) {
-        showStatus("pdfExtractionStatus", "Please select a file first.", true);
-        return;
-    }
-
-    const fileName = selectedPDFFile.name.toLowerCase();
-    const isPDF = selectedPDFFile.type === "application/pdf" || fileName.endsWith(".pdf");
-
-    if (isPDF) {
-        extractSelectedPDF();
-    } else {
-        extractSelectedImage();
-    }
-}
-
-async function imageFileToOCRPayload(file) {
-    const objectUrl = URL.createObjectURL(file);
-    try {
-        const image = new Image();
-        image.decoding = "async";
-        image.src = objectUrl;
-        await new Promise((resolve, reject) => {
-            image.onload = resolve;
-            image.onerror = () => reject(new Error("The image could not be opened."));
-        });
-
-        const maxDimension = 1800;
-        const scale = Math.min(1, maxDimension / Math.max(image.naturalWidth, image.naturalHeight));
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
-        const context = canvas.getContext("2d");
-        if (!context) throw new Error("Image processing is unavailable in this browser.");
-        context.fillStyle = "#ffffff";
-        context.fillRect(0, 0, canvas.width, canvas.height);
-        context.drawImage(image, 0, 0, canvas.width, canvas.height);
-        const dataUrl = canvas.toDataURL("image/jpeg", 0.88);
-        return { imageBase64: dataUrl.split(",")[1], mimeType: "image/jpeg" };
-    } finally {
-        URL.revokeObjectURL(objectUrl);
-    }
-}
-
-async function runMathAwareOCR(imageBase64, mimeType = "image/jpeg") {
-    const { data, error } = await supabaseClient.functions.invoke("math-ocr", {
-        body: { imageBase64, mimeType }
-    });
-    if (error) throw error;
-    if (!data || typeof data.text !== "string" || !data.text.trim()) {
-        throw new Error(data?.error || "Math-aware OCR did not return readable text.");
-    }
-    return data.text.trim();
-}
-
-async function recognizePDFPageWithMathOCR(page) {
-    const baseViewport = page.getViewport({ scale: 1 });
-    const scale = Math.min(1.8, 1800 / Math.max(baseViewport.width, baseViewport.height));
-    const viewport = page.getViewport({ scale });
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.ceil(viewport.width);
-    canvas.height = Math.ceil(viewport.height);
-    const context = canvas.getContext("2d");
-    if (!context) throw new Error("PDF page rendering is unavailable.");
-    try {
-        await page.render({ canvasContext: context, viewport }).promise;
-        const dataUrl = canvas.toDataURL("image/jpeg", 0.88);
-        return await runMathAwareOCR(dataUrl.split(",")[1], "image/jpeg");
-    } finally {
-        canvas.width = 0;
-        canvas.height = 0;
-    }
-}
-
-function looksLikeMathPage(text) {
-    const value = String(text || "");
-    const hasMathWords = /\b(solve|simplify|calculate|evaluate|equation|expression|factor|expand|prove|find the value|differentiate|integrate|triangle|angle|radius|area|perimeter|fraction|ratio|percentage|\d+\s*[xX]\s*\d+)\b|সমীকরণ|সরল কর|মান নির্ণয়|ত্রিভুজ|কোণ|ক্ষেত্রফল|ভগ্নাংশ/i.test(value);
-    const hasOperators = /[=×÷√∫∑≤≥≠≈±^]|\\frac|\\sqrt|\\times|\\div|\b\d+\s*[+\-*/]\s*\d+\b/.test(value);
-    const digits = (value.match(/\d/g) || []).length;
-    const letters = (value.match(/[A-Za-z\u0980-\u09FF]/g) || []).length;
-    return hasMathWords || (hasOperators && digits >= 1) || (digits >= 5 && letters >= 2);
-}
-
-async function extractSelectedImage() {
-    const images = selectedImageFiles.length
-        ? [...selectedImageFiles]
-        : (selectedPDFFile ? [selectedPDFFile] : []);
-    if (!images.length || images.some(file => {
-        const name = file.name.toLowerCase();
-        return !(/^image\/(jpeg|png)$/.test(file.type) || /\.(jpe?g|png)$/.test(name));
-    })) {
-        showStatus("pdfExtractionStatus", "Please select one or more JPG, JPEG, or PNG images first.", true);
-        return;
-    }
-
-    try {
-        // Process two images at a time. This reduces waiting on network round trips
-        // while keeping the final text in the user's original selection order.
-        const extractedParts = new Array(images.length);
-        const batchSize = 2;
-
-        for (let start = 0; start < images.length; start += batchSize) {
-            const batch = images.slice(start, start + batchSize);
-            showStatus(
-                "pdfExtractionStatus",
-                images.length > 1
-                    ? `Reading images ${start + 1}-${Math.min(start + batch.length, images.length)} of ${images.length} in parallel…`
-                    : "Reading text and mathematical notation with AI OCR…",
-                false
-            );
-
-            const results = await Promise.allSettled(batch.map(async (file, offset) => {
-                const index = start + offset;
-                const payload = await imageFileToOCRPayload(file);
-                const imageText = await runMathAwareOCR(payload.imageBase64, payload.mimeType);
-                return `[Image ${index + 1}: ${file.name}]\n${imageText.trim()}`;
-            }));
-
-            results.forEach((result, offset) => {
-                if (result.status === "fulfilled") {
-                    extractedParts[start + offset] = result.value;
-                }
-            });
-
-            // Preserve any successful results even if another image in this batch fails.
-            extractedPDFText = extractedParts.filter(Boolean).join("\n\n");
-            const textArea = document.getElementById("pdfExtractedText");
-            if (textArea) textArea.value = extractedPDFText;
-            const wordCount = extractedPDFText.split(/\s+/).filter(Boolean).length;
-            const charCount = extractedPDFText.length;
-            const wordCountElement = document.getElementById("pdfWordCount");
-            if (wordCountElement) wordCountElement.textContent = wordCount;
-            const charCountElement = document.getElementById("pdfCharCount");
-            if (charCountElement) charCountElement.textContent = charCount;
-
-            const failed = results.find(result => result.status === "rejected");
-            if (failed) throw failed.reason;
-        }
-
-        setExplainMaterialsAvailable(true);
-        const wordCount = extractedPDFText.split(/\s+/).filter(Boolean).length;
-        const charCount = extractedPDFText.length;
-        showStatus(
-            "pdfExtractionStatus",
-            `Extraction complete for ${images.length} image(s), in selection order: ${wordCount} words and ${charCount} characters. Review the text below for any unclear symbols.`,
-            false
-        );
-    } catch (error) {
-        console.error("Math-aware image OCR error:", error);
-        showStatus(
-            "pdfExtractionStatus",
-            `Image extraction stopped: ${error.message || "Unknown error"}. Any earlier image results are preserved; please try a sharper, well-lit image.`,
-            true
-        );
-    }
-}
-
-async function extractSelectedPDF() {
-    if (!selectedPDFFile) {
-        showStatus("pdfExtractionStatus", "Please select a PDF, JPG, or PNG file first.", true);
-        return;
-    }
-
-    if (
-        selectedPDFFile.type !== "application/pdf" &&
-        !selectedPDFFile.name.toLowerCase().endsWith(".pdf")
-    ) {
-        showStatus("pdfExtractionStatus", "Please select a PDF file.", true);
-        return;
-    }
-
-    try {
-        showStatus("pdfExtractionStatus", "Opening PDF...", false);
-
-        const arrayBuffer = await selectedPDFFile.arrayBuffer();
-        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-
-        const selectedMode = document.querySelector(
-            '#pdfPageSelectionBox input[name="pdfPageMode"]:checked'
-        )?.value || "all";
-
-        let selectedPageNumbers = [];
-
-        if (selectedMode === "all") {
-            selectedPageNumbers = Array.from(
-                { length: pdf.numPages },
-                (_, index) => index + 1
-            );
-        } else {
-            const rangeInput = document.getElementById("pdfPageRange");
-            const rangeText = rangeInput?.value.trim() || "";
-
-            if (!rangeText) {
-                showStatus("pdfExtractionStatus", "Enter page numbers or ranges, such as 1-5, 8, 10-12.", true);
-                return;
-            }
-
-            const pageSet = new Set();
-            const parts = rangeText.split(",");
-
-            for (const part of parts) {
-                const item = part.trim();
-                const match = item.match(/^(\d+)(?:\s*-\s*(\d+))?$/);
-
-                if (!match) {
-                    showStatus(
-                        "pdfExtractionStatus",
-                        `Invalid page entry: "${item}". Use a format such as 1-5, 8, 10-12.`,
-                        true
-                    );
-                    return;
-                }
-
-                const firstPage = Number(match[1]);
-                const lastPage = match[2] ? Number(match[2]) : firstPage;
-
-                if (
-                    firstPage < 1 ||
-                    lastPage < firstPage ||
-                    lastPage > pdf.numPages
-                ) {
-                    showStatus(
-                        "pdfExtractionStatus",
-                        `Invalid range "${item}". This PDF has ${pdf.numPages} page(s).`,
-                        true
-                    );
-                    return;
-                }
-
-                for (let pageNumber = firstPage; pageNumber <= lastPage; pageNumber++) {
-                    pageSet.add(pageNumber);
-                }
-            }
-
-            selectedPageNumbers = [...pageSet].sort((a, b) => a - b);
-        }
-
-        // Link this extraction to the exact PDF pages selected by the student.
-        // Subsequent quiz, flashcard, explanation and Pomodoro events inherit this context.
-        if (activeLearningSubject && window.EduSowLearning?.setActiveSubjectContext) {
-            window.EduSowLearning.setActiveSubjectContext(activeLearningSubject, selectedPageNumbers);
-        }
-
-        // Extract native PDF text concurrently. This avoids waiting for each page's
-        // text layer one-by-one, while keeping the original page order and exact text.
-        // Native text is preferred for accuracy; OCR is reserved for image-only pages.
-        showStatus(
-            "pdfExtractionStatus",
-            `Reading text from ${selectedPageNumbers.length} selected page(s)…`,
-            false
-        );
-        const pages = await Promise.all(selectedPageNumbers.map(async pageNumber => {
-            const page = await pdf.getPage(pageNumber);
-            const content = await page.getTextContent();
-            const pageText = content.items
-                .map(item => item.str || "")
-                .join(" ")
-                .replace(/\s+/g, " ")
-                .trim();
-
-            return {
-                pageNumber,
-                pageText,
-                needsOCR: pageText.replace(/\s/g, "").length < 30
-            };
-        }));
-
-        // Auto-detect language from any native text we successfully extracted.
-        // This avoids loading multiple language models for ordinary text-based PDFs.
-        const nativeText = pages.map(page => page.pageText).filter(Boolean).join("\n");
-        const hasNativeText = nativeText.replace(/\s/g, "").length >= 30;
-        detectedOCRLanguageCode = hasNativeText
-            ? (detectMaterialLanguage(nativeText) === "Bengali" ? "ben" : "eng")
-            : null;
-
-        // OCR only scanned/image-only pages. Keep AI maths OCR as a fallback for pages
-        // that local OCR cannot read, rather than blocking every maths-heavy text page.
-        const ocrPages = pages.filter(page => page.needsOCR);
-        let completed = 0;
-
-        // Each Tesseract worker handles one page at a time. Use both workers
-        // concurrently, while keeping each page's result attached to its original position.
-        const workers = ocrPages.length ? await getSharedOCRWorkers() : [];
-        const localOCRBatchSize = 2;
-        for (let start = 0; start < ocrPages.length; start += localOCRBatchSize) {
-            const batch = ocrPages.slice(start, start + localOCRBatchSize);
-            showStatus(
-                "pdfExtractionStatus",
-                `Reading scanned pages ${completed + 1}-${Math.min(completed + batch.length, ocrPages.length)} of ${ocrPages.length}…`,
-                false
-            );
-
-            await Promise.all(batch.map(async (item, index) => {
-                try {
-                    const page = await pdf.getPage(item.pageNumber);
-                    const localText = await recognizePDFPage(
-                        page,
-                        item.pageNumber,
-                        pdf.numPages,
-                        workers[index]
-                    );
-                    if (localText.trim()) item.pageText = localText.replace(/\s+/g, " ").trim();
-                } catch (localError) {
-                    console.warn("Local OCR failed for scanned PDF page", item.pageNumber, localError);
-                }
-            }));
-
-            completed += batch.length;
-        }
-
-        // Only pages that local OCR could not read need the AI vision fallback.
-        // Run at most two fallback requests together to reduce total waiting time
-        // without overwhelming the browser or the AI endpoint.
-        const fallbackPages = ocrPages.filter(
-            item => item.pageText.replace(/\s/g, "").length < 30
-        );
-        const fallbackBatchSize = 2;
-        for (let start = 0; start < fallbackPages.length; start += fallbackBatchSize) {
-            const batch = fallbackPages.slice(start, start + fallbackBatchSize);
-            showStatus(
-                "pdfExtractionStatus",
-                `Improving recognition on scanned page(s) ${start + 1}-${Math.min(start + batch.length, fallbackPages.length)} of ${fallbackPages.length}…`,
-                false
-            );
-            await Promise.all(batch.map(async item => {
-                try {
-                    const page = await pdf.getPage(item.pageNumber);
-                    const visionText = await recognizePDFPageWithMathOCR(page);
-                    if (visionText.trim()) item.pageText = visionText.replace(/\r/g, "").trim();
-                } catch (visionError) {
-                    console.warn("Math-aware OCR fallback failed for PDF page", item.pageNumber, visionError);
-                }
-            }));
-        }
-
-        extractedPDFText = pages
-            .map(item => `--- Page ${item.pageNumber} ---
-
-${item.pageText}`)
-            .join("\n\n");
-
-        if (!extractedPDFText.trim()) {
-            showStatus(
-                "pdfExtractionStatus",
-                "No readable text was found. The PDF may contain unclear or unsupported content.",
-                true
-            );
-            return;
-        }
-
-        const textArea = document.getElementById("pdfExtractedText");
-        if (textArea) textArea.value = extractedPDFText;
-        setExplainMaterialsAvailable(true);
-
-        const wordCount = extractedPDFText.split(/\s+/).filter(Boolean).length;
-        const charCount = extractedPDFText.length;
-
-        const wordCountElement = document.getElementById("pdfWordCount");
-        if (wordCountElement) wordCountElement.textContent = wordCount;
-
-        const charCountElement = document.getElementById("pdfCharCount");
-        if (charCountElement) charCountElement.textContent = charCount;
-
-        showStatus(
-            "pdfExtractionStatus",
-            `PDF reading complete! ${pages.length} selected page(s) out of ${pdf.numPages} total; ${wordCount} words extracted.`,
-            false
-        );
-
-    } catch (error) {
-        console.error("PDF extraction error:", error);
-        showStatus(
-            "pdfExtractionStatus",
-            `Could not read the PDF: ${error.message || "Unknown error"}. Please try again.`,
-            true
-        );
-    }
-}
-
-// =========================================================
+// The previous PDF.js/Tesseract extraction functions are intentionally removed.
 // GENERATION LANGUAGE GUARD
 // Detect the dominant script in extracted material and prevent
 // the UI from displaying AI results in the wrong language.
@@ -3989,241 +3010,23 @@ function requireExpectedLanguage(text, language, featureName) {
         // =========================================================
         // AI QUIZ GENERATION
         // =========================================================
-async function generateQuizFromPDF() {
-
-   
-    if (!extractedPDFText) {
-
-        alert(
-            "Please select a PDF and extract its text first."
-        );
-
-        return;
-    }
-
-    if (extractedPDFText.length < 100) {
-
-        alert(
-            "Not enough text was extracted from this material."
-        );
-
-        return;
-    }
-
-    const countInput = document.getElementById("quizQuestionCount");
-    const requestedCount = Number(countInput.value);
-    if (!Number.isInteger(requestedCount) || requestedCount < 1 || requestedCount > 30) {
-        alert("Please enter a whole number from 1 to 30.");
-        countInput.focus();
-        return;
-    }
-
-    const button =
-        document.getElementById(
-            "generateQuizButton"
-        );
-
-    const container =
-        document.getElementById(
-            "generatedQuizContainer"
-        );
-
-    button.disabled = true;
-
-    button.textContent =
-        "🧠 Generating...";
-
-    container.innerHTML = `
-        <div class="ai-info">
-            🧠 AI is reading your material and creating
-            ${requestedCount} original MCQs. Please wait...
-        </div>
-    `;
-
-    try {
-
-        const {
-            data,
-            error
-        } = await supabaseClient.functions.invoke(
-            "generate-quiz",
-            {
-                body: {
-                    text: extractedPDFText,
-                    language: detectMaterialLanguage(extractedPDFText),
-                    outputLanguage: getSelectedOutputLanguage("quizOutputLanguage", "quizCustomLanguage"),
-                    count: requestedCount,
-                    difficulty: "Mixed"
-                }
-            }
-        );
-
-
-        // =============================================
-        // READ THE REAL EDGE FUNCTION ERROR
-        // =============================================
-
-        if (error) {
-
-            console.error(
-                "Supabase Function Error:",
-                error
-            );
-
-            let realError =
-                error.message ||
-                "Unknown Edge Function error.";
-
-            try {
-
-                if (error.context) {
-
-                    const errorBody =
-                        await error.context.json();
-
-                    console.error(
-                        "Edge Function Response:",
-                        errorBody
-                    );
-
-                    if (errorBody.error) {
-
-                        realError =
-                            errorBody.error;
-
-                    } else if (errorBody.message) {
-
-                        realError =
-                            errorBody.message;
-                    }
-                }
-
-            } catch (readError) {
-
-                console.error(
-                    "Could not read Edge Function error:",
-                    readError
-                );
-            }
-
-            throw new Error(realError);
-        }
-
-
-        // =============================================
-        // CHECK AI RESPONSE
-        // =============================================
-
-        console.log(
-            "AI Quiz Response:",
-            data
-        );
-
-        if (
-            !data ||
-            !data.success ||
-            !Array.isArray(data.questions)
-        ) {
-
-            throw new Error(
-                data?.error ||
-                "The AI returned an invalid quiz."
-            );
-        }
-
-
-        if (data.questions.length !== requestedCount) {
-            throw new Error(
-                "AI returned " + data.questions.length +
-                " questions instead of the " + requestedCount + " requested. " +
-                "The quiz generator may need to be updated to support custom counts."
-            );
-        }
-
-        const expectedQuizLanguage = getSelectedOutputLanguage("quizOutputLanguage", "quizCustomLanguage") || detectMaterialLanguage(extractedPDFText);
-        const quizTextForLanguageCheck = data.questions.map(question =>
-            [
-                question?.question,
-                ...(Array.isArray(question?.options) ? question.options : []),
-                question?.explanation
-            ].filter(Boolean).join(" ")
-        ).join(" ");
-
-        requireExpectedLanguage(
-            quizTextForLanguageCheck,
-            expectedQuizLanguage,
-            "MCQs"
-        );
-
-
-        // =============================================
-        // SAVE QUIZ
-        // =============================================
-
-        generatedQuiz =
-            data.questions;
-        completedQuizScore = null;
-
-
-        // =============================================
-        // DISPLAY QUIZ
-        // =============================================
-
-        displayGeneratedQuiz();
-
-
-        document
-            .getElementById("quiz")
-            .scrollIntoView({
-                behavior: "smooth"
-            });
-
-
-    } catch (error) {
-
-        console.error(
-            "FINAL QUIZ ERROR:",
-            error
-        );
-
-
-        container.innerHTML = `
-            <div
-                class="ai-info"
-                style="
-                    background:#fef2f2;
-                    border-color:#fecaca;
-                    color:#991b1b;
-                "
-            >
-
-                <strong>
-                    ❌ Quiz generation failed
-                </strong>
-
-                <p style="margin-top:10px;">
-                    ${escapeHTML(
-                        error.message ||
-                        "Unknown error"
-                    )}
-                </p>
-
-            </div>
-        `;
-
-
-    } finally {
-
-        button.disabled = false;
-
-        button.textContent =
-            "🧠 Generate MCQs with AI";
-    }
+async function generateQuizFromPDF(){
+ const countInput=document.getElementById("quizQuestionCount"),count=Number(countInput?.value||10);
+ if(!Number.isInteger(count)||count<1||count>30){alert("Please enter a whole number from 1 to 30.");countInput?.focus();return;}
+ const button=document.getElementById("generateQuizButton"),container=document.getElementById("generatedQuizContainer");
+ if(!getSelectedStudyFiles().length){if(container)container.innerHTML='<div class="ai-info">Please choose a PDF or image first.</div>';return;}
+ button.disabled=true;button.textContent="🧠 Sending to AI…";container.innerHTML='<div class="ai-info">AI is reading the original file and creating your questions…</div>';
+ try{
+  const data=await invokeMultimodalStudy("quiz",{outputLanguage:getSelectedOutputLanguage("quizOutputLanguage","quizCustomLanguage")||"Auto-detect",count,difficulty:"Mixed"});
+  if(!Array.isArray(data.questions)||!data.questions.length)throw new Error("AI returned an invalid quiz.");
+  if(data.questions.length!==count)throw new Error("AI returned "+data.questions.length+" questions instead of "+count+".");
+  generatedQuiz=data.questions;completedQuizScore=null;displayGeneratedQuiz();document.getElementById("quiz")?.scrollIntoView({behavior:"smooth"});
+ }catch(error){console.error(error);container.innerHTML='<div class="ai-info"><strong>❌ Quiz generation failed</strong><p style="margin-top:10px;">'+escapeHTML(error.message||"Unknown error")+'</p></div>';}
+ finally{button.disabled=false;button.textContent="🧠 Generate MCQs with AI";}
 }
 
 
-        // =========================================================
-        // DISPLAY AI QUIZ AS A CONTINUOUS SCROLLING QUESTION LIST
+// DISPLAY AI QUIZ AS A CONTINUOUS SCROLLING QUESTION LIST
         // =========================================================
 
         function displayGeneratedQuiz() {
@@ -4925,144 +3728,25 @@ async function generateQuizFromPDF() {
 
 
   
-async function generateFlashcardsFromPDF() {
-    const status = document.getElementById("flashcardStatus");
-    const button = document.getElementById("generateFlashcardsButton");
-    const studyArea = document.getElementById("flashcardStudyArea");
-
-    const countInput = document.getElementById("flashcardCount");
-    const count = Number(countInput.value);
-
-    if (!Number.isInteger(count) || count < 1 || count > 30) {
-        status.textContent = "Please enter a whole number from 1 to 30.";
-        status.style.display = "block";
-        status.style.color = "#dc2626";
-        countInput.focus();
-        return;
-    }
-
-    if (!extractedPDFText || extractedPDFText.trim().length < 100) {
-        status.textContent =
-            "Please select a PDF and extract its text in the AI Quiz section first.";
-        status.style.display = "block";
-        status.style.color = "#dc2626";
-        return;
-    }
-
-    const previousQuestions = Array.isArray(flashcards)
-        ? flashcards.map(card => card?.front).filter(question => typeof question === "string" && question.trim()).slice(0, 30)
-        : [];
-
-    button.disabled = true;
-    button.textContent = "✨ Generating...";
-    status.textContent = "AI is creating your flashcards...";
-    status.style.display = "block";
-    status.style.color = "";
-    studyArea.style.display = "none";
-
-    try {
-        const { data, error } =
-            await supabaseClient.functions.invoke(
-                "generate-flashcards",
-                {
-                    body: {
-                        text: extractedPDFText,
-                        language: detectMaterialLanguage(extractedPDFText),
-                        outputLanguage: getSelectedOutputLanguage("flashcardOutputLanguage", "flashcardCustomLanguage"),
-                        count: count,
-                        regenerate: button.dataset.generated === "true",
-                        previousQuestions: previousQuestions,
-                        generationRequestId: (typeof crypto !== "undefined" && crypto.randomUUID)
-                            ? crypto.randomUUID()
-                            : String(Date.now()) + "-" + Math.random().toString(36).slice(2)
-                    }
-                }
-            );
-
-        if (error) {
-            throw error;
-        }
-
-        if (
-            !data ||
-            data.success !== true ||
-            !Array.isArray(data.flashcards) ||
-            data.flashcards.length === 0
-        ) {
-            throw new Error(
-                data?.error || "The AI returned no flashcards."            );
-        }
-
-        // Convert the backend's question/answer format
-        // into the front/back format used by the website.
-      
-        console.log("Flashcard API response:", data);
-
-        flashcards = data.flashcards
-            .filter(card =>
-                card &&
-                typeof (card.question ?? card.front) === "string" &&
-                typeof (card.answer ?? card.back) === "string" &&
-                (card.question ?? card.front).trim() &&
-                (card.answer ?? card.back).trim()
-            )
-            .map(card => ({
-                front: (card.question ?? card.front).trim(),
-                back: (card.answer ?? card.back).trim()
-            }));
-
-
-        if (flashcards.length === 0) {
-            throw new Error(
-                "The AI returned flashcards in an unexpected format."
-            );
-        }
-
-        const expectedFlashcardLanguage = getSelectedOutputLanguage("flashcardOutputLanguage", "flashcardCustomLanguage") || detectMaterialLanguage(extractedPDFText);
-        const flashcardTextForLanguageCheck = flashcards
-            .map(card => card.front + " " + card.back)
-            .join(" ");
-
-        requireExpectedLanguage(
-            flashcardTextForLanguageCheck,
-            expectedFlashcardLanguage,
-            "flashcards"
-        );
-
-        flashcardIndex = 0;
-        flashcardFlipped = false;
-
-        updateFlashcard();
-        studyArea.style.display = "block";
-
-        status.textContent =
-            `Successfully generated ${flashcards.length} flashcards!`;
-        status.style.color = "#16a34a";
-        button.dataset.generated = "true";
-        if (window.EduSowLearning?.recordLearningActivity) {
-            window.EduSowLearning.recordLearningActivity("flashcard_review", {
-                title: "Flashcards: " + (selectedPDFFile?.name || "Study material"),
-                cardCount: flashcards.length
-            }).catch(error => console.warn("Flashcard activity could not be saved:", error));
-        }
-
-    } catch (error) {
-        console.error("Flashcard generation error:", error);
-
-        status.textContent =
-            error.message ||
-            "Failed to generate flashcards. Please try again.";
-        status.style.color = "#dc2626";
-
-    } finally {
-        button.disabled = false;
-        button.textContent = button.dataset.generated === "true"
-            ? "🔄 Generate Again"
-            : "✨ Generate Flashcards";
-    }
+async function generateFlashcardsFromPDF(){
+ const status=document.getElementById("flashcardStatus"),button=document.getElementById("generateFlashcardsButton"),studyArea=document.getElementById("flashcardStudyArea"),countInput=document.getElementById("flashcardCount"),count=Number(countInput?.value||10);
+ if(!Number.isInteger(count)||count<1||count>30){status.textContent="Please enter a whole number from 1 to 30.";status.style.display="block";status.style.color="#dc2626";countInput?.focus();return;}
+ if(!getSelectedStudyFiles().length){status.textContent="Please choose a PDF or image first.";status.style.display="block";status.style.color="#dc2626";return;}
+ const previousQuestions=Array.isArray(flashcards)?flashcards.map(c=>c?.front).filter(q=>typeof q==="string"&&q.trim()).slice(0,30):[];
+ button.disabled=true;button.textContent="✨ Sending to AI…";status.textContent="AI is reading the original file and creating flashcards…";status.style.display="block";status.style.color="";studyArea.style.display="none";
+ try{
+  const data=await invokeMultimodalStudy("flashcards",{outputLanguage:getSelectedOutputLanguage("flashcardOutputLanguage","flashcardCustomLanguage")||"Auto-detect",count,previousQuestions,regenerate:button.dataset.generated==="true"});
+  if(!Array.isArray(data.flashcards)||!data.flashcards.length)throw new Error("AI returned no flashcards.");
+  flashcards=data.flashcards.map(c=>({front:String(c.question||c.front||"").trim(),back:String(c.answer||c.back||"").trim()})).filter(c=>c.front&&c.back);
+  if(!flashcards.length)throw new Error("AI returned flashcards in an unexpected format.");
+  flashcardIndex=0;flashcardFlipped=false;updateFlashcard();studyArea.style.display="block";status.textContent="Successfully generated "+flashcards.length+" flashcards directly from your file.";status.style.color="#16a34a";button.dataset.generated="true";
+  if(window.EduSowLearning?.recordLearningActivity)window.EduSowLearning.recordLearningActivity("flashcard_review",{title:"Flashcards: "+(selectedPDFFile?.name||"Study material"),cardCount:flashcards.length}).catch(e=>console.warn(e));
+ }catch(error){console.error(error);status.textContent=error.message||"Failed to generate flashcards.";status.style.color="#dc2626";}
+ finally{button.disabled=false;button.textContent=button.dataset.generated==="true"?"🔄 Generate Again":"✨ Generate Flashcards";}
 }
 
-        // Render previously saved flashcards whenever the page loads.
+
+// Render previously saved flashcards whenever the page loads.
         renderSavedFlashcards();
 
         // =========================================================
