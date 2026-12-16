@@ -2931,22 +2931,23 @@ footer nav.footer-links a:focus-visible {
         // SAVED SUBJECT PICKER — loads the selected PDF into the
         // existing homepage Study Materials extraction workflow.
         // =========================================================
-        async function refreshSavedSubjectPicker() {
-            const picker = document.getElementById("savedSubjectSelect");
-            const status = document.getElementById("savedSubjectStatus");
-            if (!picker || !window.EduSowLearning) return;
-            try {
-                const subjects = await window.EduSowLearning.listLearningSubjects();
-                const current = picker.value;
-                picker.innerHTML = '<option value="">Choose a saved subject…</option>' +
-                    subjects.map(subject => '<option value="' + String(subject.id).replace(/["&<>']/g, "") + '">' +
-                        String(subject.name).replace(/[&<>"]/g, "") + ' · ' + Number(subject.page_count) + ' pages</option>').join("");
-                if (subjects.some(subject => subject.id === current)) picker.value = current;
-                if (status && !subjects.length) status.textContent = "No saved subjects yet. Upload a PDF from the Learning Dashboard.";
-            } catch (error) {
-                if (status) status.textContent = "Sign in to your EduSow student session to load saved subjects.";
-                console.warn("Saved subject list unavailable:", error);
-            }
+        let savedSubjectPickerLoad=null,savedSubjectPickerItems=null;
+        async function refreshSavedSubjectPicker(forceRefresh) {
+            const picker=document.getElementById("savedSubjectSelect"),status=document.getElementById("savedSubjectStatus");
+            if(!picker||!window.EduSowLearning)return [];
+            if(!forceRefresh&&savedSubjectPickerItems)return savedSubjectPickerItems;
+            if(!forceRefresh&&savedSubjectPickerLoad)return savedSubjectPickerLoad;
+            savedSubjectPickerLoad=(async function(){
+                try{
+                    const subjects=await window.EduSowLearning.listLearningSubjects(!!forceRefresh);
+                    savedSubjectPickerItems=subjects;const current=picker.value;
+                    picker.innerHTML='<option value="">Choose a saved subject…</option>'+subjects.map(subject=>'<option value="'+String(subject.id).replace(/["&<>']/g,"")+'">'+String(subject.name).replace(/[&<>"]/g,"")+' · '+Number(subject.page_count)+' pages</option>').join("");
+                    if(subjects.some(subject=>subject.id===current))picker.value=current;
+                    if(status&&!subjects.length)status.textContent="No saved subjects yet. Upload a PDF from the Learning Dashboard.";
+                    return subjects;
+                }catch(error){if(status)status.textContent="Sign in to your EduSow student session to load saved subjects.";console.warn("Saved subject list unavailable:",error);throw error;}
+                finally{savedSubjectPickerLoad=null;}
+            })();return savedSubjectPickerLoad;
         }
 
         async function loadSavedSubjectIntoMaterials(subjectId) {
@@ -5603,12 +5604,12 @@ async function generateFlashcardsFromPDF() {
  if(!subjectId)return;
  const picker=document.getElementById("savedSubjectSelect");
  if(!picker)return;
- const waitForSubjects=async()=>{
-   await refreshSavedSubjectPicker();
+ refreshSavedSubjectPicker().then(()=>{
    picker.value=subjectId;
-   if(picker.value===subjectId) await loadSavedSubjectIntoMaterials(subjectId);
- };
- waitForSubjects().catch(error=>console.warn("Dashboard subject handoff failed:",error));
+   if(picker.value===subjectId)return loadSavedSubjectIntoMaterials(subjectId);
+   const status=document.getElementById("savedSubjectStatus");
+   if(status)status.textContent="This saved subject could not be found in your current student session.";
+ }).catch(error=>console.warn("Dashboard subject handoff failed:",error));
 })();</script>
 
 </body>
