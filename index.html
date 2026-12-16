@@ -2892,7 +2892,7 @@ function parseSelectedPageNumbers(value,totalPages){
  for(const part of raw.split(",")){
   const token=part.trim();
   if(!token)throw new Error("Enter page numbers like 1-5, 8, 10-12, or type all.");
-  const match=token.match(/^([0-9]+)(?:\\s*-\\s*([0-9]+))?$/);
+  const match=token.match(/^([0-9]+)(?:\s*-\s*([0-9]+))?$/);
   if(!match)throw new Error("Invalid page range. Use a format such as 1-5, 8, 10-12.");
   const start=Number(match[1]),end=Number(match[2]||match[1]);
   if(start<1||end<start||end>totalPages)throw new Error("Page "+token+" is outside this PDF. It contains "+totalPages+" pages.");
