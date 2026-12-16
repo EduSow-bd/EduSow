@@ -2316,7 +2316,7 @@ footer nav.footer-links a:focus-visible {
                 <!-- DIRECT MULTIMODAL AI -->
 <div class="generator-box">
 <h3>📄 Study Material — Direct AI</h3>
-<div class="ai-info"><strong>No separate extraction step.</strong><p>Choose a PDF or image. EduSow sends the original material directly to AI for explanations, quizzes and flashcards. The AI reads visible text, diagrams, tables and equations.</p></div>
+<div class="ai-info"><strong>No separate extraction step.</strong><p>Choose a PDF or image. EduSow securely uploads the original material (up to 50 MB total) and sends it directly to AI for explanations, quizzes and flashcards. Large uploads can resume if your connection is interrupted.</p></div>
 <div id="directAIStatus" class="status" role="status">Choose a PDF or image to get started.</div>
 <div class="button-row"><button type="button" class="secondary" onclick="shareCurrentStudyMaterial()">👥 Share study material with a group</button></div>
 
@@ -2909,9 +2909,16 @@ async function uploadSelectedStudyFiles(){
 }
 async function invokeMultimodalStudy(action,extra={}){
  const payload=await uploadSelectedStudyFiles();
- const {data,error}=await supabaseClient.functions.invoke("multimodal-study",{body:{action,files:payload,...extra}});
- if(error){let msg=error.message||"AI request failed.";try{const detail=await error.context?.json();if(detail?.error)msg=detail.error;}catch(_){}throw new Error(msg);}
- if(!data||data.success!==true)throw new Error(data?.error||"AI could not process this material.");return data;
+ try{
+  const {data,error}=await supabaseClient.functions.invoke("multimodal-study",{body:{action,files:payload,...extra}});
+  if(error){let msg=error.message||"AI request failed.";try{const detail=await error.context?.json();if(detail?.error)msg=detail.error;}catch(_){}throw new Error(msg);}
+  if(!data||data.success!==true)throw new Error(data?.error||"AI could not process this material.");
+  return data;
+ }finally{
+  // The Edge Function removes the temporary object after sending it to Gemini.
+  // This client-side cleanup also covers requests that fail before reaching the function.
+  await removeUploadedStudyFiles();
+ }
 }
 
 async function generateMaterialExplanation(){
