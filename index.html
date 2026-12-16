@@ -26,6 +26,7 @@
     <!-- Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/dist/tus.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 
     <script src="learning-system.js"></script>
 
@@ -2324,8 +2325,9 @@ footer nav.footer-links a:focus-visible {
                     <div id="explainMaterialsLaunch" class="explain-materials-launch">
                         <h3>🎓 Explain Materials</h3>
                         <p>Upload a PDF or image and let multimodal AI create a guided interactive lesson directly from the original material. After the lesson appears, ask EduSow follow-up questions below the slides, such as “explain this more simply,” “why does this work?” or “give another example.” Your question stays connected to your material and the slide you are viewing.</p>
+                        <div class="ai-info" style="margin:12px 0;"><strong>Select PDF pages for this lesson</strong><label for="explainPageRange" style="display:block;margin-top:8px;">Pages to analyse (leave as “all” for the entire PDF)<input id="explainPageRange" class="study-page-range" type="text" value="all" placeholder="all or 1-5, 8, 10-12" autocomplete="off"></label><p id="explainPageInfo" class="small-help">Use page numbers such as 1-5, 8, 10-12. This only applies to PDFs; images are always included.</p></div>
                         <div class="explain-materials-options">
-                            <label for="explainLanguage">Explanation language<select id="explainLanguage"><option value="Auto-detect">Auto-detect from material</option><option value="English">English</option><option value="Bengali">বাংলা (Bengali)</option><option value="Hindi">हिन्दी (Hindi)</option><option value="Arabic">العربية (Arabic)</option><option value="Spanish">Español (Spanish)</option><option value="French">Français (French)</option><option value="Chinese">中文 (Chinese)</option><option value="Portuguese">Português (Portuguese)</option><option value="Russian">Русский (Russian)</option><option value="Urdu">اردو (Urdu)</option><option value="Japanese">日本語 (Japanese)</option><option value="Korean">한국어 (Korean)</option><option value="German">Deutsch (German)</option><option value="Indonesian">Bahasa Indonesia</option><option value="Turkish">Türkçe (Turkish)</option><option value="Vietnamese">Tiếng Việt (Vietnamese)</option><option value="Nepali">नेपाली (Nepali)</option><option value="Thai">ไทย (Thai)</option><option value="Italian">Italiano (Italian)</option><option value="Persian">فارسی (Persian)</option><option value="Punjabi">ਪੰਜਾਬੀ (Punjabi)</option><option value="Swahili">Kiswahili (Swahili)</option></select></label>
+                            <label for="explainLanguage>Explanation language<select id="explainLanguage"><option value="Auto-detect">Auto-detect from material</option><option value="English">English</option><option value="Bengali">বাংলা (Bengali)</option><option value="Hindi">हिन्दी (Hindi)</option><option value="Arabic">العربية (Arabic)</option><option value="Spanish">Español (Spanish)</option><option value="French">Français (French)</option><option value="Chinese">中文 (Chinese)</option><option value="Portuguese">Português (Portuguese)</option><option value="Russian">Русский (Russian)</option><option value="Urdu">اردو (Urdu)</option><option value="Japanese">日本語 (Japanese)</option><option value="Korean">한국어 (Korean)</option><option value="German">Deutsch (German)</option><option value="Indonesian">Bahasa Indonesia</option><option value="Turkish">Türkçe (Turkish)</option><option value="Vietnamese">Tiếng Việt (Vietnamese)</option><option value="Nepali">नेपाली (Nepali)</option><option value="Thai">ไทย (Thai)</option><option value="Italian">Italiano (Italian)</option><option value="Persian">فارسی (Persian)</option><option value="Punjabi">ਪੰਜਾਬੀ (Punjabi)</option><option value="Swahili">Kiswahili (Swahili)</option></select></label>
                             <label for="explainDetail">Lesson detail
                                 <select id="explainDetail">
                                     <option value="simple" selected>Simple step-by-step explanation</option>
@@ -2402,6 +2404,7 @@ footer nav.footer-links a:focus-visible {
                 <p>Choose a PDF or image in Study Materials. EduSow sends the original file directly to AI (maximum 30 MCQs).</p>
             </div>
 
+            <div class="ai-info" style="margin:12px 0;"><strong>Select PDF pages for your quiz</strong><label for="quizPageRange" style="display:block;margin-top:8px;">Pages to analyse (leave as “all” for the entire PDF)<input id="quizPageRange" class="study-page-range" type="text" value="all" placeholder="all or 1-5, 8, 10-12" autocomplete="off"></label><p id="quizPageInfo" class="small-help">Use page numbers such as 1-5, 8, 10-12. This only applies to PDFs; images are always included.</p></div>
             <label for="quizOutputLanguage">Quiz output language<select id="quizOutputLanguage"><option value="Auto-detect">Auto-detect from material</option><option value="English">English</option><option value="Bengali">বাংলা (Bengali)</option><option value="Hindi">हिन्दी (Hindi)</option><option value="Arabic">العربية (Arabic)</option><option value="Spanish">Español (Spanish)</option><option value="French">Français (French)</option><option value="Chinese">中文 (Chinese)</option><option value="Portuguese">Português (Portuguese)</option><option value="Russian">Русский (Russian)</option><option value="Urdu">اردو (Urdu)</option><option value="Japanese">日本語 (Japanese)</option><option value="Korean">한국어 (Korean)</option><option value="German">Deutsch (German)</option><option value="Indonesian">Bahasa Indonesia</option><option value="Turkish">Türkçe (Turkish)</option><option value="Vietnamese">Tiếng Việt (Vietnamese)</option><option value="Nepali">नेपाली (Nepali)</option><option value="Thai">ไทย (Thai)</option><option value="Italian">Italiano (Italian)</option><option value="Persian">فارسی (Persian)</option><option value="Punjabi">ਪੰਜਾਬੀ (Punjabi)</option><option value="Swahili">Kiswahili (Swahili)</option></select></label>
             <label for="quizQuestionCount">Number of questions (1–30)</label>
             <input id="quizQuestionCount" type="number" min="1" max="30" step="1" value="20" inputmode="numeric" aria-describedby="quizCountHelp">
@@ -2443,10 +2446,11 @@ footer nav.footer-links a:focus-visible {
 
         <div class="ai-info">
             <strong>📚 Learn from your study material</strong>
-            <p>Generate flashcards from the text extracted in Study Materials above.</p>
+            <p>Generate flashcards from the selected pages of your PDF or from uploaded images.</p>
         </div>
 
-         <label for="flashcardOutputLanguage">Flashcard output language<select id="flashcardOutputLanguage"><option value="Auto-detect">Auto-detect from material</option><option value="English">English</option><option value="Bengali">বাংলা (Bengali)</option><option value="Hindi">हिन्दी (Hindi)</option><option value="Arabic">العربية (Arabic)</option><option value="Spanish">Español (Spanish)</option><option value="French">Français (French)</option><option value="Chinese">中文 (Chinese)</option><option value="Portuguese">Português (Portuguese)</option><option value="Russian">Русский (Russian)</option><option value="Urdu">اردو (Urdu)</option><option value="Japanese">日本語 (Japanese)</option><option value="Korean">한국어 (Korean)</option><option value="German">Deutsch (German)</option><option value="Indonesian">Bahasa Indonesia</option><option value="Turkish">Türkçe (Turkish)</option><option value="Vietnamese">Tiếng Việt (Vietnamese)</option><option value="Nepali">नेपाली (Nepali)</option><option value="Thai">ไทย (Thai)</option><option value="Italian">Italiano (Italian)</option><option value="Persian">فارسی (Persian)</option><option value="Punjabi">ਪੰਜਾਬੀ (Punjabi)</option><option value="Swahili">Kiswahili (Swahili)</option></select></label>
+         <div class="ai-info" style="margin:12px 0;"><strong>Select PDF pages for your flashcards</strong><label for="flashcardPageRange" style="display:block;margin-top:8px;">Pages to analyse (leave as “all” for the entire PDF)<input id="flashcardPageRange" class="study-page-range" type="text" value="all" placeholder="all or 1-5, 8, 10-12" autocomplete="off"></label><p id="flashcardPageInfo" class="small-help">Use page numbers such as 1-5, 8, 10-12. This only applies to PDFs; images are always included.</p></div>
+        <label for="flashcardOutputLanguage">Flashcard output language<select id="flashcardOutputLanguage"><option value="Auto-detect">Auto-detect from material</option><option value="English">English</option><option value="Bengali">বাংলা (Bengali)</option><option value="Hindi">हिन्दी (Hindi)</option><option value="Arabic">العربية (Arabic)</option><option value="Spanish">Español (Spanish)</option><option value="French">Français (French)</option><option value="Chinese">中文 (Chinese)</option><option value="Portuguese">Português (Portuguese)</option><option value="Russian">Русский (Russian)</option><option value="Urdu">اردو (Urdu)</option><option value="Japanese">日本語 (Japanese)</option><option value="Korean">한국어 (Korean)</option><option value="German">Deutsch (German)</option><option value="Indonesian">Bahasa Indonesia</option><option value="Turkish">Türkçe (Turkish)</option><option value="Vietnamese">Tiếng Việt (Vietnamese)</option><option value="Nepali">नेपाली (Nepali)</option><option value="Thai">ไทย (Thai)</option><option value="Italian">Italiano (Italian)</option><option value="Persian">فارسی (Persian)</option><option value="Punjabi">ਪੰਜਾਬੀ (Punjabi)</option><option value="Swahili">Kiswahili (Swahili)</option></select></label>
          <label for="flashcardCount">
             Number of flashcards
         </label>
@@ -2703,6 +2707,8 @@ footer nav.footer-links a:focus-visible {
         let selectedPDFFile = null;
         let selectedImageFiles = [];
         let uploadedStudyFiles = [];
+let selectedPdfDocumentPromise = null;
+let selectedPagePdfCache = null;
         let activeLearningSubject = null;
 
         let generatedQuiz = [];
@@ -2746,7 +2752,9 @@ footer nav.footer-links a:focus-visible {
  const total=files.reduce((s,f)=>s+f.size,0);
  if(total>MAX_DIRECT_AI_BYTES){showStatus("uploadStatus","The combined file size must be 50 MB or less.",true);return;}
  await removeUploadedStudyFiles();
- selectedImageFiles=files.every(isImage)?files:[];selectedPDFFile=isPDF(files[0])?files[0]:(selectedImageFiles[0]||null);
+ selectedImageFiles=files.every(isImage)?files:[];selectedPDFFile=isPDF(files[0])?files[0]:(selectedImageFiles[0]||null);selectedPdfDocumentPromise=null;selectedPagePdfCache=null;
+ document.querySelectorAll(".study-page-range").forEach(input=>input.value="all");
+ updatePdfPageInfo(selectedPDFFile);
  generatedQuiz=[];completedQuizScore=null;activeLearningSubject=null;
  if(window.EduSowLearning?.setActiveSubjectContext)window.EduSowLearning.setActiveSubjectContext(null);
  setExplainMaterialsAvailable(false);
@@ -2873,6 +2881,71 @@ function getSelectedStudyFiles(){
  if(selectedPDFFile&&(selectedPDFFile.type==="application/pdf"||selectedPDFFile.name.toLowerCase().endsWith(".pdf")))return [selectedPDFFile];
  return selectedImageFiles.length?[...selectedImageFiles]:(selectedPDFFile?[selectedPDFFile]:[]);
 }
+function getPageRangeForAction(action){
+ const id=action==="explain"?"explainPageRange":action==="quiz"?"quizPageRange":"flashcardPageRange";
+ return String(document.getElementById(id)?.value||"all").trim()||"all";
+}
+function parseSelectedPageNumbers(value,totalPages){
+ const raw=String(value||"all").trim().toLowerCase();
+ if(raw==="all"||raw==="*")return Array.from({length:totalPages},(_,i)=>i);
+ const selected=new Set();
+ for(const part of raw.split(",")){
+  const token=part.trim();
+  if(!token)throw new Error("Enter page numbers like 1-5, 8, 10-12, or type all.");
+  const match=token.match(/^([0-9]+)(?:\\s*-\\s*([0-9]+))?$/);
+  if(!match)throw new Error("Invalid page range. Use a format such as 1-5, 8, 10-12.");
+  const start=Number(match[1]),end=Number(match[2]||match[1]);
+  if(start<1||end<start||end>totalPages)throw new Error("Page "+token+" is outside this PDF. It contains "+totalPages+" pages.");
+  for(let page=start;page<=end;page++)selected.add(page-1);
+ }
+ if(!selected.size)throw new Error("Select at least one PDF page.");
+ return [...selected].sort((a,b)=>a-b);
+}
+async function getSelectedPdfDocument(file){
+ if(!window.PDFLib?.PDFDocument)throw new Error("The PDF page-selection library did not load. Refresh the page and try again.");
+ if(!selectedPdfDocumentPromise)selectedPdfDocumentPromise=(async()=>window.PDFLib.PDFDocument.load(await file.arrayBuffer(),{ignoreEncryption:true}))();
+ return selectedPdfDocumentPromise;
+}
+async function prepareSelectedStudyFiles(action){
+ const files=getSelectedStudyFiles();
+ if(!files.length)throw new Error("Please choose a PDF or image first.");
+ const pdf=files.find(f=>f.type==="application/pdf"||f.name.toLowerCase().endsWith(".pdf"));
+ if(!pdf)return files;
+ const range=getPageRangeForAction(action);
+ if(range.toLowerCase()==="all"||range==="*")return files;
+ const doc=await getSelectedPdfDocument(pdf),total=doc.getPageCount();
+ const pageIndices=parseSelectedPageNumbers(range,total);
+ if(pageIndices.length===total)return files;
+ const cacheKey=pageIndices.join(",");
+ if(selectedPagePdfCache?.sourceFile===pdf&&selectedPagePdfCache.key===cacheKey)return [selectedPagePdfCache.file];
+ const subset=await window.PDFLib.PDFDocument.create();
+ const copied=await subset.copyPages(doc,pageIndices);
+ copied.forEach(page=>subset.addPage(page));
+ const bytes=await subset.save();
+ const safeName=pdf.name.replace(/\\.pdf$/i,"");
+ const output=new File([bytes],safeName+"-selected-pages.pdf",{type:"application/pdf",lastModified:Date.now()});
+ selectedPagePdfCache={sourceFile:pdf,key:cacheKey,file:output};
+ return [output];
+}
+function syncPageRangeInputs(source){
+ const value=source.value;
+ document.querySelectorAll(".study-page-range").forEach(input=>{if(input!==source)input.value=value;});
+}
+document.querySelectorAll(".study-page-range").forEach(input=>input.addEventListener("input",()=>syncPageRangeInputs(input)));
+async function updatePdfPageInfo(file){
+ const ids=["explainPageInfo","quizPageInfo","flashcardPageInfo"];
+ if(!file||!(file.type==="application/pdf"||file.name.toLowerCase().endsWith(".pdf"))){
+  ids.forEach(id=>{const el=document.getElementById(id);if(el)el.textContent="Page selection is available for PDFs. Selected images are always included.";});
+  return;
+ }
+ ids.forEach(id=>{const el=document.getElementById(id);if(el)el.textContent="Reading PDF page count…";});
+ try{
+  const doc=await getSelectedPdfDocument(file),count=doc.getPageCount();
+  ids.forEach(id=>{const el=document.getElementById(id);if(el)el.textContent="This PDF has "+count+" pages. Type all or a range such as 1-5, 8, 10-12. Page numbering starts at 1.";});
+ }catch(error){
+  ids.forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=error.message||"Could not read this PDF's page count.";});
+ }
+}
 async function removeUploadedStudyFiles(){
  const paths=uploadedStudyFiles.map(f=>f.storagePath).filter(Boolean);
  uploadedStudyFiles=[];
@@ -2905,8 +2978,8 @@ function uploadFileResumably(file,path,session,totalBytes,completedBefore){
   uploader.start();
  });
 }
-async function uploadSelectedStudyFiles(){
- const files=getSelectedStudyFiles();if(!files.length)throw new Error("Please choose a PDF or image first.");
+async function uploadSelectedStudyFiles(filesOverride=null){
+ const files=Array.isArray(filesOverride)?filesOverride:getSelectedStudyFiles();if(!files.length)throw new Error("Please choose a PDF or image first.");
  const totalBytes=files.reduce((s,f)=>s+f.size,0);
  if(totalBytes>MAX_DIRECT_AI_BYTES)throw new Error("The combined upload must be 50 MB or smaller.");
  if(uploadedStudyFiles.length===files.length&&uploadedStudyFiles.every((entry,i)=>entry.sourceFile===files[i])){
@@ -2936,7 +3009,8 @@ async function uploadSelectedStudyFiles(){
  return uploadedStudyFiles.map(({storagePath,mimeType,fileName})=>({storagePath,mimeType,fileName}));
 }
 async function invokeMultimodalStudy(action,extra={}){
- const payload=await uploadSelectedStudyFiles();
+ const selectedFiles=await prepareSelectedStudyFiles(action);
+ const payload=await uploadSelectedStudyFiles(selectedFiles);
  try{
   const {data,error}=await supabaseClient.functions.invoke("multimodal-study",{body:{action,files:payload,...extra}});
   if(error){let msg=error.message||"AI request failed.";try{const detail=await error.context?.json();if(detail?.error)msg=detail.error;}catch(_){}throw new Error(msg);}
