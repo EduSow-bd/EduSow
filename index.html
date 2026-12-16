@@ -2661,11 +2661,39 @@ footer nav.footer-links a:focus-visible {
         const SUPABASE_KEY =
             "sb_publishable_jizTuUuoywy3im2S30OzXA_PfO4mWUY";
 
+        // Share the exact auth session used by learning-system.js.
+        // Both clients must use the same storage key or uploads may appear signed out.
+        const EDU_SOW_AUTH_STORAGE_KEY = "edusow-study-together-auth-v1";
         const supabaseClient =
             window.supabase.createClient(
                 SUPABASE_URL,
-                SUPABASE_KEY
+                SUPABASE_KEY,
+                {
+                    auth: {
+                        storageKey: EDU_SOW_AUTH_STORAGE_KEY,
+                        persistSession: true,
+                        autoRefreshToken: true,
+                        detectSessionInUrl: false
+                    }
+                }
             );
+
+        async function getEduSowStudentSession() {
+            let result = await supabaseClient.auth.getSession();
+            if (result.error) throw result.error;
+            if (result.data && result.data.session) return result.data.session;
+
+            // EduSow uses anonymous student sessions; no separate sign-in form is needed.
+            const created = await supabaseClient.auth.signInAnonymously();
+            if (created.error) throw new Error(
+                "EduSow couldn't create your student session. Refresh the page and try again."
+            );
+            const session = created.data && created.data.session;
+            if (!session || !session.access_token || !session.user || !session.user.id) {
+                throw new Error("EduSow couldn't confirm your student session. Refresh the page and try again.");
+            }
+            return session;
+        }
 
         // =========================================================
         // GLOBAL VARIABLES
@@ -2885,8 +2913,8 @@ async function uploadSelectedStudyFiles(){
   return uploadedStudyFiles.map(({storagePath,mimeType,fileName})=>({storagePath,mimeType,fileName}));
  }
  await removeUploadedStudyFiles();
- const {data:{session},error}=await supabaseClient.auth.getSession();
- if(error||!session?.access_token||!session.user?.id)throw new Error("Please sign in again before uploading study material.");
+ const session=await getEduSowStudentSession();
+ if(!session?.access_token||!session.user?.id)throw new Error("EduSow couldn't confirm your student session. Refresh the page and try again.");
  let completed=0;
  try{
   for(const file of files){
