@@ -2788,7 +2788,42 @@ const savedSubjectPicker = document.getElementById("savedSubjectSelect");
 
     
         // =========================================================
-        // DIRECT MULTIMODAL FILE HANDLING
+        function setExplainMaterialsAvailable(available) {
+            const launch = document.getElementById("explainMaterialsLaunch");
+            const presentation = document.getElementById("explainPresentation");
+            const button = document.getElementById("explainMaterialsButton");
+            // Keep the feature visible before a file is selected; enable generation when a source file is selected.
+            if (launch) launch.hidden = false;
+            if (button) button.disabled = !available;
+            if (!available) {
+                if (presentation) presentation.hidden = true;
+                explainLesson = null;
+                explainSlideIndex = 0;
+                const savePdfButton = document.getElementById("saveExplainLessonPdf");
+                if (savePdfButton) savePdfButton.hidden = true;
+                explainSourceText = "";
+                explainFollowupHistory = [];
+                const followupMessages = document.getElementById("explainFollowupMessages");
+                if (followupMessages) followupMessages.innerHTML = '<p class="explain-followup-empty">Your questions and answers will appear here.</p>';
+
+                const status = document.getElementById("explainMaterialsStatus");
+                if (status) { status.hidden = true; status.textContent = ""; }
+            }
+        }
+
+        function setExplainStatus(message, isError = false) {
+            const status = document.getElementById("explainMaterialsStatus");
+            if (!status) return;
+            status.hidden = false;
+            status.textContent = message;
+            status.style.background = isError ? "#fef2f2" : "#eff6ff";
+            status.style.color = isError ? "#b91c1c" : "#1d4ed8";
+            status.style.borderColor = isError ? "#fecaca" : "#bfdbfe";
+        }
+
+
+        
+// DIRECT MULTIMODAL FILE HANDLING
 const MAX_DIRECT_AI_BYTES=4*1024*1024;
 function getSelectedStudyFiles(){
  if(selectedPDFFile&&(selectedPDFFile.type==="application/pdf"||selectedPDFFile.name.toLowerCase().endsWith(".pdf")))return [selectedPDFFile];
