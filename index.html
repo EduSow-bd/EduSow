@@ -2788,7 +2788,14 @@ const savedSubjectPicker = document.getElementById("savedSubjectSelect");
 
     
         // =========================================================
-        function setExplainMaterialsAvailable(available) {
+        // EXPLAIN MATERIALS: interactive slide lessons.
+let explainLesson = null;
+let explainSlideIndex = 0;
+let explainSourceText = "";
+let explainFollowupHistory = [];
+let explainFollowupBusy = false;
+
+function setExplainMaterialsAvailable(available) {
             const launch = document.getElementById("explainMaterialsLaunch");
             const presentation = document.getElementById("explainPresentation");
             const button = document.getElementById("explainMaterialsButton");
