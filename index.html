@@ -2675,7 +2675,6 @@ footer nav.footer-links a:focus-visible {
         let selectedPDFFile = null;
         let selectedImageFiles = [];
         let activeLearningSubject = null;
-        let extractedPDFText = "";
 
         let generatedQuiz = [];
         let completedQuizScore = null;
@@ -2715,7 +2714,7 @@ footer nav.footer-links a:focus-visible {
  if(files.some(f=>!isPDF(f)&&!isImage(f))){showStatus("uploadStatus","Choose PDF, JPG, PNG or WebP files.",true);return;}
  if(files.some(isPDF)&&(files.length>1||files.some(f=>!isPDF(f)))){showStatus("uploadStatus","Choose one PDF at a time. Multiple images can be selected together.",true);return;}
  selectedImageFiles=files.every(isImage)?files:[];selectedPDFFile=isPDF(files[0])?files[0]:(selectedImageFiles[0]||null);
- extractedPDFText="";generatedQuiz=[];completedQuizScore=null;activeLearningSubject=null;
+generatedQuiz=[];completedQuizScore=null;activeLearningSubject=null;
  if(window.EduSowLearning?.setActiveSubjectContext)window.EduSowLearning.setActiveSubjectContext(null);
  setExplainMaterialsAvailable(!!selectedPDFFile);
  const mb=files.reduce((s,f)=>s+f.size,0)/(1024*1024);
@@ -2753,7 +2752,7 @@ footer nav.footer-links a:focus-visible {
  try{
   const saved=await window.EduSowLearning.downloadLearningSubjectFile(subjectId),subject=saved.subject;
   selectedPDFFile=new File([saved.blob],subject.file_name,{type:"application/pdf"});selectedImageFiles=[];activeLearningSubject=subject;
-  extractedPDFText="";generatedQuiz=[];completedQuizScore=null;setExplainMaterialsAvailable(true);
+generatedQuiz=[];completedQuizScore=null;setExplainMaterialsAvailable(true);
   selectedFileName.textContent="Selected saved subject: "+subject.name+" — "+subject.file_name;
   showStatus("uploadStatus","Saved PDF is ready. It will be sent directly to AI when you choose a study tool.",false);
   const direct=document.getElementById("directAIStatus");if(direct)direct.textContent="Saved subject ready for direct AI processing.";
