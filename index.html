@@ -2882,7 +2882,7 @@ function getSelectedStudyFiles(){
  return selectedImageFiles.length?[...selectedImageFiles]:(selectedPDFFile?[selectedPDFFile]:[]);
 }
 function getPageRangeForAction(action){
- const id=action==="explain"?"explainPageRange":action==="quiz"?"quizPageRange":"flashcardPageRange";
+ const id=(action==="explain"||action==="followup")?"explainPageRange":action==="quiz"?"quizPageRange":"flashcardPageRange";
  return String(document.getElementById(id)?.value||"all").trim()||"all";
 }
 function parseSelectedPageNumbers(value,totalPages){
