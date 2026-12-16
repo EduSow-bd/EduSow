@@ -5,6 +5,45 @@
   const SUPABASE_KEY = "sb_publishable_jizTuUuoywy3im2S30OzXA_PfO4mWUY";
   const AUTH_STORAGE_KEY = "edusow-study-together-auth-v1";
   let clientPromise = null;
+  let learningSubjectsCache = null, learningSubjectsCacheAt = 0, learningSubjectsRequest = null;
+  const learningPdfMemoryCache = new Map();
+  const LEARNING_SUBJECTS_CACHE_MS = 30000;
+  async function getCurrentUser(client) {
+    const result = await client.auth.getSession();
+    const user = result && result.data && result.data.session && result.data.session.user;
+    if (result.error || !user) throw result.error || new Error("Student session unavailable.");
+    return user;
+  }
+  function openLearningPdfCache() {
+    return new Promise((resolve,reject)=>{
+      if(!window.indexedDB)return reject(new Error("IndexedDB unavailable"));
+      const request=indexedDB.open("edusow-learning-pdfs-v1",1);
+      request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains("pdfs"))request.result.createObjectStore("pdfs");};
+      request.onsuccess=()=>resolve(request.result);
+      request.onerror=()=>reject(request.error||new Error("PDF cache unavailable"));
+    });
+  }
+  async function readCachedLearningPdf(key) {
+    try{const db=await openLearningPdfCache();return await new Promise((resolve,reject)=>{
+      const request=db.transaction("pdfs","readonly").objectStore("pdfs").get(key);
+      request.onsuccess=()=>{db.close();resolve(request.result||null);};
+      request.onerror=()=>{db.close();reject(request.error);};
+    });}catch(_){return null;}
+  }
+  async function writeCachedLearningPdf(key,blob) {
+    try{const db=await openLearningPdfCache();await new Promise((resolve,reject)=>{
+      const request=db.transaction("pdfs","readwrite").objectStore("pdfs").put(blob,key);
+      request.onsuccess=()=>{db.close();resolve();};
+      request.onerror=()=>{db.close();reject(request.error);};
+    });}catch(_){}
+  }
+  async function removeCachedLearningPdf(key) {
+    try{const db=await openLearningPdfCache();await new Promise((resolve,reject)=>{
+      const request=db.transaction("pdfs","readwrite").objectStore("pdfs").delete(key);
+      request.onsuccess=()=>{db.close();resolve();};
+      request.onerror=()=>{db.close();reject(request.error);};
+    });}catch(_){}
+  }
 
   function getClient() {
     if (!clientPromise) {
@@ -109,9 +148,8 @@
 
   async function recordQuizAttempt(payload) {
     const client = await getClient();
-    const auth = await client.auth.getUser();
-    if (auth.error || !auth.data.user) throw auth.error || new Error("Student session unavailable.");
-    const userId = auth.data.user.id;
+    const user = await getCurrentUser(client);
+    const userId = user.id;
     const context = getStudyContext();
     const subject = safeText(payload.subject, 80, context.subject);
     const source = safeText(payload.source, 180, "EduSow Quiz Generator");
@@ -221,14 +259,13 @@
 
   async function recordStudySession(payload) {
     const client = await getClient();
-    const auth = await client.auth.getUser();
-    if (auth.error || !auth.data.user) throw auth.error || new Error("Student session unavailable.");
+    const user = await getCurrentUser(client);
     const context = getStudyContext();
     const durationSeconds = Math.max(0, Math.min(86400, Math.floor(Number(payload.durationSeconds) || 0)));
     if (durationSeconds < 1) return null;
     const activeSubject = getActiveSubjectContext();
     const result = await client.from("learning_events").insert({
-      user_id: auth.data.user.id,
+      user_id: user.id,
       event_type: "study_session",
       subject_document_id: activeSubject ? activeSubject.id : null,
       subject: activeSubject ? activeSubject.name : safeText(payload.subject, 80, context.subject),
@@ -243,9 +280,8 @@
 
   async function loadDashboard() {
     const client = await getClient();
-    const auth = await client.auth.getUser();
-    if (auth.error || !auth.data.user) throw auth.error || new Error("Student session unavailable.");
-    const userId = auth.data.user.id;
+    const user = await getCurrentUser(client);
+    const userId = user.id;
     const results = await Promise.all([
       client.from("learning_events").select("*").eq("user_id", userId).order("occurred_at", { ascending: false }).limit(40),
       client.from("learning_mistakes").select("*").eq("user_id", userId).order("last_seen_at", { ascending: false }).limit(40),
@@ -253,7 +289,7 @@
     ]);
     for (const result of results) if (result.error) throw result.error;
     return {
-      user: auth.data.user,
+      user: user,
       events: results[0].data || [],
       mistakes: results[1].data || [],
       topics: results[2].data || []
@@ -263,20 +299,18 @@
   async function updateMistakeStatus(id, status) {
     if (!["needs_review", "practicing", "mastered"].includes(status)) throw new Error("Invalid mistake status.");
     const client = await getClient();
-    const auth = await client.auth.getUser();
-    if (auth.error || !auth.data.user) throw auth.error || new Error("Student session unavailable.");
+    const user = await getCurrentUser(client);
     const result = await client.from("learning_mistakes")
       .update({ status: status, updated_at: new Date().toISOString() })
       .eq("id", id)
-      .eq("user_id", auth.data.user.id);
+      .eq("user_id", user.id);
     if (result.error) throw result.error;
   }
 
   async function deleteLearningRecords() {
     const client = await getClient();
-    const auth = await client.auth.getUser();
-    if (auth.error || !auth.data.user) throw auth.error || new Error("Student session unavailable.");
-    const userId = auth.data.user.id;
+    const user = await getCurrentUser(client);
+    const userId = user.id;
     const tables = ["learning_mistakes", "learning_topic_progress", "learning_events"];
     for (const table of tables) {
       const result = await client.from(table).delete().eq("user_id", userId);
@@ -348,13 +382,16 @@
     localStorage.setItem("edusowLearningTopic", pages.length ? "Pages " + pages[0] + (pages.length>1 ? "-" + pages[pages.length-1] : "") : "PDF study");
   }
 
-  async function listLearningSubjects() {
-    const client = await getClient();
-    const auth = await client.auth.getUser();
-    if (auth.error || !auth.data.user) throw auth.error || new Error("Student session unavailable.");
-    const result = await client.from("learning_subjects").select("*").eq("user_id",auth.data.user.id).order("created_at",{ascending:false});
-    if (result.error) throw result.error;
-    return result.data || [];
+  async function listLearningSubjects(forceRefresh) {
+    if(!forceRefresh&&learningSubjectsCache&&Date.now()-learningSubjectsCacheAt<LEARNING_SUBJECTS_CACHE_MS)return learningSubjectsCache;
+    if(!forceRefresh&&learningSubjectsRequest)return learningSubjectsRequest;
+    learningSubjectsRequest=(async function(){
+      const client=await getClient(),user=await getCurrentUser(client);
+      const result=await client.from("learning_subjects").select("id,name,file_name,storage_path,page_count,file_size_bytes,created_at,updated_at").eq("user_id",user.id).order("created_at",{ascending:false});
+      if(result.error)throw result.error;
+      learningSubjectsCache=result.data||[];learningSubjectsCacheAt=Date.now();return learningSubjectsCache;
+    })();
+    try{return await learningSubjectsRequest;}finally{learningSubjectsRequest=null;}
   }
 
   async function uploadLearningSubject(file, name, pageCount) {
@@ -363,14 +400,13 @@
     const pages = Math.floor(Number(pageCount)||0);
     if (pages < 1 || pages > 20000) throw new Error("Could not read the PDF page count.");
     const client = await getClient();
-    const auth = await client.auth.getUser();
-    if (auth.error || !auth.data.user) throw auth.error || new Error("Student session unavailable.");
+    const user = await getCurrentUser(client);
     const id = crypto.randomUUID();
-    const path = auth.data.user.id + "/" + id + ".pdf";
+    const path = user.id + "/" + id + ".pdf";
     const upload = await client.storage.from("learning-pdfs").upload(path,file,{contentType:"application/pdf",upsert:false});
     if (upload.error) throw upload.error;
     const result = await client.from("learning_subjects").insert({
-      id:id,user_id:auth.data.user.id,name:safeText(name,80,"Untitled subject"),
+      id:id,user_id:user.id,name:safeText(name,80,"Untitled subject"),
       file_name:safeText(file.name,255,"study-material.pdf"),storage_path:path,
       page_count:pages,file_size_bytes:file.size
     }).select("*").single();
@@ -378,35 +414,36 @@
       await client.storage.from("learning-pdfs").remove([path]);
       throw result.error;
     }
+    learningSubjectsCache=null;learningSubjectsCacheAt=0;
     return result.data;
   }
 
   async function renameLearningSubject(id,name) {
-    const client=await getClient(); const auth=await client.auth.getUser();
-    if(auth.error||!auth.data.user) throw auth.error||new Error("Student session unavailable.");
-    const result=await client.from("learning_subjects").update({name:safeText(name,80,"Untitled subject"),updated_at:new Date().toISOString()}).eq("id",id).eq("user_id",auth.data.user.id).select("*").single();
+    const client=await getClient(); const user=await getCurrentUser(client);
+    const result=await client.from("learning_subjects").update({name:safeText(name,80,"Untitled subject"),updated_at:new Date().toISOString()}).eq("id",id).eq("user_id",user.id).select("*").single();
     if(result.error) throw result.error;
     const active=getActiveSubjectContext();
     if(active&&active.id===id) setActiveSubjectContext(result.data,active.pageRanges);
+    learningSubjectsCache=null;learningSubjectsCacheAt=0;
     return result.data;
   }
 
   async function deleteLearningSubject(id) {
-    const client=await getClient(); const auth=await client.auth.getUser();
-    if(auth.error||!auth.data.user) throw auth.error||new Error("Student session unavailable.");
-    const found=await client.from("learning_subjects").select("storage_path").eq("id",id).eq("user_id",auth.data.user.id).single();
+    const client=await getClient(); const user=await getCurrentUser(client);
+    const found=await client.from("learning_subjects").select("storage_path").eq("id",id).eq("user_id",user.id).single();
     if(found.error) throw found.error;
     const removed=await client.storage.from("learning-pdfs").remove([found.data.storage_path]);
     if(removed.error) throw removed.error;
-    const result=await client.from("learning_subjects").delete().eq("id",id).eq("user_id",auth.data.user.id);
+    const result=await client.from("learning_subjects").delete().eq("id",id).eq("user_id",user.id);
     if(result.error) throw result.error;
     if(getActiveSubjectContext()?.id===id) setActiveSubjectContext(null);
+    await removeCachedLearningPdf(user.id+":"+id);
+    learningSubjectsCache=null;learningSubjectsCacheAt=0;learningPdfMemoryCache.delete(id);
   }
 
   async function getLearningSubjectStats(subject) {
-    const client=await getClient(); const auth=await client.auth.getUser();
-    if(auth.error||!auth.data.user) throw auth.error||new Error("Student session unavailable.");
-    const result=await client.from("learning_events").select("*").eq("user_id",auth.data.user.id).eq("subject_document_id",subject.id).order("occurred_at",{ascending:false}).limit(1000);
+    const client=await getClient(); const user=await getCurrentUser(client);
+    const result=await client.from("learning_events").select("*").eq("user_id",user.id).eq("subject_document_id",subject.id).order("occurred_at",{ascending:false}).limit(1000);
     if(result.error) throw result.error;
     const events=result.data||[];
     const sets={quiz:new Set(),flashcards:new Set(),explanation:new Set()};
@@ -430,18 +467,23 @@
 
 
   async function getLearningSubject(id) {
-    const client=await getClient(); const auth=await client.auth.getUser();
-    if(auth.error||!auth.data.user) throw auth.error||new Error("Student session unavailable.");
-    const result=await client.from("learning_subjects").select("*").eq("id",id).eq("user_id",auth.data.user.id).single();
-    if(result.error) throw result.error; return result.data;
+    const cached=(learningSubjectsCache||[]).find(item=>item.id===id);
+    if(cached)return cached;
+    const client=await getClient(),user=await getCurrentUser(client);
+    const result=await client.from("learning_subjects").select("*").eq("id",id).eq("user_id",user.id).single();
+    if(result.error)throw result.error;return result.data;
   }
-
   async function downloadLearningSubjectFile(id) {
-    const subject=await getLearningSubject(id);
-    const client=await getClient();
-    const result=await client.storage.from("learning-pdfs").download(subject.storage_path);
-    if(result.error) throw result.error;
-    return {subject:subject,blob:result.data};
+    if(learningPdfMemoryCache.has(id))return learningPdfMemoryCache.get(id);
+    const pending=(async function(){
+      const subject=await getLearningSubject(id),client=await getClient(),user=await getCurrentUser(client),cacheKey=user.id+":"+id;
+      let blob=await readCachedLearningPdf(cacheKey);
+      if(!blob){const result=await client.storage.from("learning-pdfs").download(subject.storage_path);if(result.error)throw result.error;blob=result.data;writeCachedLearningPdf(cacheKey,blob);}
+      return {subject:subject,blob:blob};
+    })();
+    learningPdfMemoryCache.set(id,pending);
+    try{const value=await pending;learningPdfMemoryCache.set(id,Promise.resolve(value));return value;}
+    catch(error){learningPdfMemoryCache.delete(id);throw error;}
   }
 
   async function openLearningSubjectPDF(subject) {
@@ -454,13 +496,12 @@
   async function recordLearningActivity(type,payload) {
     const allowed=["quiz_attempt","flashcard_review","lesson_completed","study_session"];
     if(!allowed.includes(type)) throw new Error("Unsupported learning activity.");
-    const client=await getClient(); const auth=await client.auth.getUser();
-    if(auth.error||!auth.data.user) throw auth.error||new Error("Student session unavailable.");
+    const client=await getClient(); const user=await getCurrentUser(client);
     const active=getActiveSubjectContext();
     const pages=Array.isArray(payload?.pageRanges)?payload.pageRanges:active?.pageRanges||[];
     const context=getStudyContext();
     const row={
-      user_id:auth.data.user.id,event_type:type,
+      user_id:user.id,event_type:type,
       subject_document_id:active?.id||null,
       subject:safeText(payload?.subject,80,active?.name||context.subject),
       topic:safeText(payload?.topic,160,pages.length?"PDF pages":"Uncategorized"),
