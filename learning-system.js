@@ -403,8 +403,24 @@
     const user = await getCurrentUser(client);
     const id = crypto.randomUUID();
     const path = user.id + "/" + id + ".pdf";
-    const upload = await client.storage.from("learning-pdfs").upload(path,file,{contentType:"application/pdf",upsert:false});
-    if (upload.error) throw upload.error;
+    const sessionResult = await client.auth.getSession();
+    const session = sessionResult?.data?.session;
+    if (sessionResult.error || !session?.access_token) throw sessionResult.error || new Error("Student session unavailable.");
+    if (!window.tus?.Upload) throw new Error("The resumable upload library did not load. Refresh the page and try again.");
+    await new Promise((resolve,reject)=>{
+      const uploader = new window.tus.Upload(file,{
+        endpoint:"https://pjytoktykbaokkuhaera.storage.supabase.co/storage/v1/upload/resumable",
+        retryDelays:[0,3000,5000,10000,20000],
+        headers:{authorization:"Bearer "+session.access_token,apikey:SUPABASE_KEY},
+        uploadDataDuringCreation:true,
+        removeFingerprintOnSuccess:true,
+        chunkSize:6*1024*1024,
+        metadata:{bucketName:"learning-pdfs",objectName:path,contentType:"application/pdf",cacheControl:"3600"},
+        onError:reject,
+        onSuccess:resolve
+      });
+      uploader.start();
+    });
     const result = await client.from("learning_subjects").insert({
       id:id,user_id:user.id,name:safeText(name,80,"Untitled subject"),
       file_name:safeText(file.name,255,"study-material.pdf"),storage_path:path,
