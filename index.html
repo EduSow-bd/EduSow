@@ -2715,6 +2715,7 @@ footer nav.footer-links a:focus-visible {
  selectedImageFiles=files.every(isImage)?files:[];selectedPDFFile=isPDF(files[0])?files[0]:(selectedImageFiles[0]||null);
 generatedQuiz=[];completedQuizScore=null;activeLearningSubject=null;
  if(window.EduSowLearning?.setActiveSubjectContext)window.EduSowLearning.setActiveSubjectContext(null);
+ setExplainMaterialsAvailable(false);
  setExplainMaterialsAvailable(!!selectedPDFFile);
  const mb=files.reduce((s,f)=>s+f.size,0)/(1024*1024);
  selectedFileName.textContent=files.length===1?"Selected: "+files[0].name:files.length+" images selected";
