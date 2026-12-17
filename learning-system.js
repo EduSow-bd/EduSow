@@ -462,9 +462,9 @@
     const result=await client.from("learning_events").select("*").eq("user_id",user.id).eq("subject_document_id",subject.id).order("occurred_at",{ascending:false}).limit(1000);
     if(result.error) throw result.error;
     const events=result.data||[];
-    const sets={quiz:new Set(),flashcards:new Set(),explanation:new Set()};
-    const names={quiz:"quiz_attempt",flashcards:"flashcard_review",explanation:"lesson_completed"};
-    let totalSeconds=0,quizCount=0,flashcardCount=0,flashcardCardCount=0,explanationCount=0,quizScore=0,quizMax=0;
+    const sets={quiz:new Set(),flashcards:new Set(),explanation:new Set(),notes:new Set()};
+    const names={quiz:"quiz_attempt",flashcards:"flashcard_review",explanation:"lesson_completed",notes:"note_generated"};
+    let totalSeconds=0,quizCount=0,flashcardCount=0,flashcardCardCount=0,explanationCount=0,notesCount=0,quizScore=0,quizMax=0;
     events.forEach(event=>{
       const type=Object.keys(names).find(k=>names[k]===event.event_type);
       if(type){
@@ -472,13 +472,14 @@
         if(type==="quiz"){quizCount++;quizScore+=Number(event.score)||0;quizMax+=Number(event.max_score)||0;}
         if(type==="flashcards"){flashcardCount++;flashcardCardCount+=Number(event.details?.card_count)||0;}
         if(type==="explanation")explanationCount++;
+        if(type==="notes")notesCount++;
       }
       if(event.event_type==="study_session") totalSeconds+=Number(event.duration_seconds)||0;
     });
     const pct=set=>subject.page_count?Math.round(set.size/subject.page_count*100):0;
-    return {events,quizPages:sets.quiz.size,flashcardPages:sets.flashcards.size,explanationPages:sets.explanation.size,
-      quizCoverage:pct(sets.quiz),flashcardCoverage:pct(sets.flashcards),explanationCoverage:pct(sets.explanation),
-      totalSeconds,quizCount,flashcardCount,flashcardCardCount,explanationCount,quizMastery:quizMax?Math.round(quizScore/quizMax*100):0};
+    return {events,quizPages:sets.quiz.size,flashcardPages:sets.flashcards.size,explanationPages:sets.explanation.size,notesPages:sets.notes.size,
+      quizCoverage:pct(sets.quiz),flashcardCoverage:pct(sets.flashcards),explanationCoverage:pct(sets.explanation),notesCoverage:pct(sets.notes),
+      totalSeconds,quizCount,flashcardCount,flashcardCardCount,explanationCount,notesCount,quizMastery:quizMax?Math.round(quizScore/quizMax*100):0};
   }
 
 
@@ -510,7 +511,7 @@
   }
 
   async function recordLearningActivity(type,payload) {
-    const allowed=["quiz_attempt","flashcard_review","lesson_completed","study_session"];
+    const allowed=["quiz_attempt","flashcard_review","lesson_completed","study_session","note_generated"];
     if(!allowed.includes(type)) throw new Error("Unsupported learning activity.");
     const client=await getClient(); const user=await getCurrentUser(client);
     const active=getActiveSubjectContext();
