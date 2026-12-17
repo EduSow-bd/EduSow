@@ -1054,11 +1054,12 @@ textarea {
 .explain-materials-options label { display:block; font-size:13px; font-weight:750; color:#475569; }
 .explain-materials-options select { margin-top:5px; }
 .explain-language-settings { min-width:0; }
-.explain-language-settings summary { display:flex; flex-wrap:wrap; align-items:center; gap:5px; cursor:pointer; list-style:none; padding:11px 13px; border:1px solid #bfdbfe; border-radius:10px; background:#fff; color:#1e40af; font-size:13px; font-weight:750; }
+.explain-language-settings summary { display:flex; align-items:center; gap:8px; width:100%; min-height:44px; box-sizing:border-box; cursor:pointer; list-style:none; padding:13px 15px; margin:8px 0; border:1px solid #cbd5e1; border-radius:11px; background:#fff; color:var(--text); font:500 14px/1.2 inherit; }
 .explain-language-settings summary::-webkit-details-marker { display:none; }
-.explain-language-settings summary::after { content:"＋"; margin-left:auto; color:#2563eb; }
-.explain-language-settings[open] summary::after { content:"−"; }
-.explain-language-settings summary span { color:#64748b; font-size:11px; font-weight:500; }
+.explain-language-settings summary::after { content:"⌄"; margin-left:auto; color:var(--text-soft); font-size:17px; line-height:1; }
+.explain-language-settings[open] summary::after { content:"⌃"; }
+.explain-language-settings summary span { margin-left:auto; color:var(--text-soft); font-size:12px; font-weight:500; }
+.explain-language-settings summary span + * { margin-left:0; }
 .explain-language-settings label { margin-top:10px; }
 .explain-language-settings select { width:100%; }
 .explain-materials-launch .button-row { margin-top:14px; }
@@ -2341,7 +2342,7 @@ footer nav.footer-links a:focus-visible {
                         <div class="ai-info" style="margin:12px 0;"><strong>Select PDF pages for this lesson</strong><label for="explainPageRange" style="display:block;margin-top:8px;">Pages to analyse (leave as “all” for the entire PDF)<input id="explainPageRange" class="study-page-range" type="text" value="all" placeholder="all or 1-5, 8, 10-12" autocomplete="off"></label><p id="explainPageInfo" class="small-help">Use page numbers such as 1-5, 8, 10-12. This only applies to PDFs; images are always included.</p></div>
                         <div class="explain-materials-options">
                             <details class="explain-language-settings">
-                                <summary>🌐 Choose language manually <span>(optional · auto-detect by default)</span></summary>
+                                <summary>Explanation language <span>Optional</span></summary>
                                 <label for="explainLanguage">Explanation language
                                     <select id="explainLanguage">
                                         <option value="Auto-detect" selected>Auto-detect from material</option>
