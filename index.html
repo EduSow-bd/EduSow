@@ -1053,6 +1053,14 @@ textarea {
 .explain-materials-options { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; align-items:end; }
 .explain-materials-options label { display:block; font-size:13px; font-weight:750; color:#475569; }
 .explain-materials-options select { margin-top:5px; }
+.explain-language-settings { min-width:0; }
+.explain-language-settings summary { display:flex; flex-wrap:wrap; align-items:center; gap:5px; cursor:pointer; list-style:none; padding:11px 13px; border:1px solid #bfdbfe; border-radius:10px; background:#fff; color:#1e40af; font-size:13px; font-weight:750; }
+.explain-language-settings summary::-webkit-details-marker { display:none; }
+.explain-language-settings summary::after { content:"＋"; margin-left:auto; color:#2563eb; }
+.explain-language-settings[open] summary::after { content:"−"; }
+.explain-language-settings summary span { color:#64748b; font-size:11px; font-weight:500; }
+.explain-language-settings label { margin-top:10px; }
+.explain-language-settings select { width:100%; }
 .explain-materials-launch .button-row { margin-top:14px; }
 .explain-materials-launch .explain-hint { margin:10px 0 0; font-size:12px; }
 .explain-presentation { margin-top:20px; border:1px solid var(--border); border-radius:20px; overflow:hidden; background:white; box-shadow:var(--shadow-md); }
@@ -2332,7 +2340,36 @@ footer nav.footer-links a:focus-visible {
                         <p>Upload a PDF or image and let multimodal AI create a guided interactive lesson directly from the original material. After the lesson appears, ask EduSow follow-up questions below the slides, such as “explain this more simply,” “why does this work?” or “give another example.” Your question stays connected to your material and the slide you are viewing.</p>
                         <div class="ai-info" style="margin:12px 0;"><strong>Select PDF pages for this lesson</strong><label for="explainPageRange" style="display:block;margin-top:8px;">Pages to analyse (leave as “all” for the entire PDF)<input id="explainPageRange" class="study-page-range" type="text" value="all" placeholder="all or 1-5, 8, 10-12" autocomplete="off"></label><p id="explainPageInfo" class="small-help">Use page numbers such as 1-5, 8, 10-12. This only applies to PDFs; images are always included.</p></div>
                         <div class="explain-materials-options">
-                            <label for="explainLanguage>Explanation language<select id="explainLanguage"><option value="Auto-detect">Auto-detect from material</option><option value="English">English</option><option value="Bengali">বাংলা (Bengali)</option><option value="Hindi">हिन्दी (Hindi)</option><option value="Arabic">العربية (Arabic)</option><option value="Spanish">Español (Spanish)</option><option value="French">Français (French)</option><option value="Chinese">中文 (Chinese)</option><option value="Portuguese">Português (Portuguese)</option><option value="Russian">Русский (Russian)</option><option value="Urdu">اردو (Urdu)</option><option value="Japanese">日本語 (Japanese)</option><option value="Korean">한국어 (Korean)</option><option value="German">Deutsch (German)</option><option value="Indonesian">Bahasa Indonesia</option><option value="Turkish">Türkçe (Turkish)</option><option value="Vietnamese">Tiếng Việt (Vietnamese)</option><option value="Nepali">नेपाली (Nepali)</option><option value="Thai">ไทย (Thai)</option><option value="Italian">Italiano (Italian)</option><option value="Persian">فارسی (Persian)</option><option value="Punjabi">ਪੰਜਾਬੀ (Punjabi)</option><option value="Swahili">Kiswahili (Swahili)</option></select></label>
+                            <details class="explain-language-settings">
+                                <summary>🌐 Choose language manually <span>(optional · auto-detect by default)</span></summary>
+                                <label for="explainLanguage">Explanation language
+                                    <select id="explainLanguage">
+                                        <option value="Auto-detect" selected>Auto-detect from material</option>
+                                        <option value="English">English</option>
+                                        <option value="Bengali">বাংলা (Bengali)</option>
+                                        <option value="Hindi">हिन्दी (Hindi)</option>
+                                        <option value="Arabic">العربية (Arabic)</option>
+                                        <option value="Spanish">Español (Spanish)</option>
+                                        <option value="French">Français (French)</option>
+                                        <option value="Chinese">中文 (Chinese)</option>
+                                        <option value="Portuguese">Português (Portuguese)</option>
+                                        <option value="Russian">Русский (Russian)</option>
+                                        <option value="Urdu">اردو (Urdu)</option>
+                                        <option value="Japanese">日本語 (Japanese)</option>
+                                        <option value="Korean">한국어 (Korean)</option>
+                                        <option value="German">Deutsch (German)</option>
+                                        <option value="Indonesian">Bahasa Indonesia</option>
+                                        <option value="Turkish">Türkçe (Turkish)</option>
+                                        <option value="Vietnamese">Tiếng Việt (Vietnamese)</option>
+                                        <option value="Nepali">नेपाली (Nepali)</option>
+                                        <option value="Thai">ไทย (Thai)</option>
+                                        <option value="Italian">Italiano (Italian)</option>
+                                        <option value="Persian">فارسی (Persian)</option>
+                                        <option value="Punjabi">ਪੰਜਾਬੀ (Punjabi)</option>
+                                        <option value="Swahili">Kiswahili (Swahili)</option>
+                                    </select>
+                                </label>
+                            </details>
                             <label for="explainDetail">Lesson detail
                                 <select id="explainDetail">
                                     <option value="simple" selected>Simple step-by-step explanation</option>
