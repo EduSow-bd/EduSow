@@ -85,3 +85,9 @@ html.edu-dark .edu-theme-toggle{
 .learning-dashboard-promo-cta{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;padding:11px 15px;border-radius:11px;background:#2563eb;color:#fff;font-size:13px;font-weight:800}
 @media(max-width:620px){.learning-dashboard-promo{width:92%;margin:4px auto 16px}.learning-dashboard-promo-link{align-items:flex-start;gap:12px;padding:16px;flex-wrap:wrap}.learning-dashboard-promo-icon{width:44px;height:44px;flex-basis:44px;font-size:23px}.learning-dashboard-promo-copy{flex-basis:calc(100% - 60px)}.learning-dashboard-promo-copy>span:last-child{font-size:12px}.learning-dashboard-promo-cta{margin-left:56px}}
 
+
+
+/* Study Materials: keep Manage subjects as a quiet text link. */
+.manage-subject-link{display:inline-block;padding:0!important;margin:0 2px;color:#2563eb!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;text-decoration:none!important;font-size:14px;font-weight:500;line-height:1.4}
+.manage-subject-link:hover{color:#1d4ed8!important;text-decoration:underline!important;background:transparent!important;box-shadow:none!important}
+html.edu-dark .manage-subject-link,html.edu-dark .manage-subject-link:hover{color:#f1f5fb!important;background:transparent!important;border:0!important;box-shadow:none!important;text-decoration:none!important}
