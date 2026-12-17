@@ -234,8 +234,15 @@ Science — review today's lesson</textarea>
   });
   printButton.addEventListener('click', function() {
     if (!result.querySelector('.planner-table') && !generateTimetable()) return;
-    // Give the browser a moment to lay out the generated table before opening print.
-    window.setTimeout(function(){ window.print(); }, 150);
+    const printWindow = window.open('', '_blank');
+    if (!printWindow) {
+      alert('Your browser blocked the PDF window. Allow pop-ups for edusow.com and try again.');
+      return;
+    }
+    const timetableHTML = result.innerHTML;
+    printWindow.document.open();
+    printWindow.document.write('<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EduSow Study Timetable</title><style>@page{size:A4;margin:16mm}html{background:#fff!important;color-scheme:light}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0;background:#fff!important;color:#1e3a8a!important;font-family:Arial,"Noto Sans Bengali",sans-serif;font-size:12pt;line-height:1.65}.pdf-brand{font-size:12px;font-weight:800;letter-spacing:1px;color:#2563eb;border-bottom:2px solid #2563eb;padding-bottom:12px;margin-bottom:22px}.planner-result h3{font-size:23px;color:#1e40af;margin:0 0 12px}.planner-result p{color:#1e3a8a;margin:8px 0 16px}.planner-table{width:100%;border-collapse:collapse;background:#fff;font-size:12pt}.planner-table th,.planner-table td{padding:10px;border:1px solid #bfdbfe;text-align:left;vertical-align:top;color:#1e3a8a}.planner-table th{background:#eff6ff;color:#1d4ed8}.planner-break-row td{background:#f8fbff;color:#315b91}.planner-table tr{break-inside:avoid;page-break-inside:avoid}.pdf-footer{margin-top:24px;padding-top:10px;border-top:1px solid #dbeafe;text-align:center;color:#315b91;font-size:10px}</style></head><body><div class="pdf-brand">EDUSOW · STUDY TIMETABLE</div><main class="planner-result">'+timetableHTML+'</main><footer class="pdf-footer">Created with EduSow · edusow.com</footer><script>window.addEventListener("load",function(){setTimeout(function(){window.focus();window.print();},250);});<\\/script></body></html>');
+    printWindow.document.close();
   });
 
   // Build the default timetable when the page opens.
