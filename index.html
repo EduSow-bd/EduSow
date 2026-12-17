@@ -2341,36 +2341,6 @@ footer nav.footer-links a:focus-visible {
                         <p>Upload a PDF or image and let multimodal AI create a guided interactive lesson directly from the original material. After the lesson appears, ask EduSow follow-up questions below the slides, such as “explain this more simply,” “why does this work?” or “give another example.” Your question stays connected to your material and the slide you are viewing.</p>
                         <div class="ai-info" style="margin:12px 0;"><strong>Select PDF pages for this lesson</strong><label for="explainPageRange" style="display:block;margin-top:8px;">Pages to analyse (leave as “all” for the entire PDF)<input id="explainPageRange" class="study-page-range" type="text" value="all" placeholder="all or 1-5, 8, 10-12" autocomplete="off"></label><p id="explainPageInfo" class="small-help">Use page numbers such as 1-5, 8, 10-12. This only applies to PDFs; images are always included.</p></div>
                         <div class="explain-materials-options">
-                            <details class="explain-language-settings">
-                                <summary>Explanation language <span>Optional</span></summary>
-                                <label for="explainLanguage">Explanation language
-                                    <select id="explainLanguage">
-                                        <option value="Auto-detect" selected>Auto-detect from material</option>
-                                        <option value="English">English</option>
-                                        <option value="Bengali">বাংলা (Bengali)</option>
-                                        <option value="Hindi">हिन्दी (Hindi)</option>
-                                        <option value="Arabic">العربية (Arabic)</option>
-                                        <option value="Spanish">Español (Spanish)</option>
-                                        <option value="French">Français (French)</option>
-                                        <option value="Chinese">中文 (Chinese)</option>
-                                        <option value="Portuguese">Português (Portuguese)</option>
-                                        <option value="Russian">Русский (Russian)</option>
-                                        <option value="Urdu">اردو (Urdu)</option>
-                                        <option value="Japanese">日本語 (Japanese)</option>
-                                        <option value="Korean">한국어 (Korean)</option>
-                                        <option value="German">Deutsch (German)</option>
-                                        <option value="Indonesian">Bahasa Indonesia</option>
-                                        <option value="Turkish">Türkçe (Turkish)</option>
-                                        <option value="Vietnamese">Tiếng Việt (Vietnamese)</option>
-                                        <option value="Nepali">नेपाली (Nepali)</option>
-                                        <option value="Thai">ไทย (Thai)</option>
-                                        <option value="Italian">Italiano (Italian)</option>
-                                        <option value="Persian">فارسی (Persian)</option>
-                                        <option value="Punjabi">ਪੰਜਾਬੀ (Punjabi)</option>
-                                        <option value="Swahili">Kiswahili (Swahili)</option>
-                                    </select>
-                                </label>
-                            </details>
                             <label for="explainDetail">Lesson detail
                                 <select id="explainDetail">
                                     <option value="simple" selected>Simple step-by-step explanation</option>
@@ -3112,7 +3082,7 @@ function saveNotesAsPDF(){
 
 async function generateMaterialExplanation(){
  const button=document.getElementById("explainMaterialsButton"),presentation=document.getElementById("explainPresentation");
- const language=getSelectedOutputLanguage("explainLanguage","explainCustomLanguage")||"Auto-detect",detail=document.getElementById("explainDetail")?.value||"simple";
+ const language="Auto-detect",detail=document.getElementById("explainDetail")?.value||"simple";
  if(!getSelectedStudyFiles().length){setExplainStatus("Please choose a PDF or image first.",true);return;}
  explainSourceText="Direct AI source: "+getSelectedStudyFiles().map(f=>f.name).join(", ");explainFollowupHistory=[];
  const messages=document.getElementById("explainFollowupMessages");if(messages)messages.innerHTML='<p class="explain-followup-empty">Your questions and answers will appear here.</p>';
@@ -3158,7 +3128,7 @@ function renderExplainFollowupMessage(role, text) {
  if(!question)return;if(!explainLesson){setExplainStatus("Create a lesson first, then ask a follow-up question.",true);return;}
  if(question.length>1500){setExplainStatus("Please keep your question under 1,500 characters.",true);return;}
  const slide=explainLesson.slides?.[explainSlideIndex]||{},context="Lesson: "+(explainLesson.title||"")+"\nCurrent slide: "+(slide.title||"")+"\nExplanation: "+(slide.explanation||"")+"\nKey points: "+(slide.keyPoints||[]).join("; ")+"\nExample: "+(slide.example||"");
- const language=getSelectedOutputLanguage("explainLanguage","explainCustomLanguage")||"Auto-detect";
+ const language="Auto-detect";
  explainFollowupBusy=true;if(send){send.disabled=true;send.textContent="Thinking…";}if(input)input.disabled=true;
  renderExplainFollowupMessage("user",question);if(input)input.value="";
  const pending=renderExplainFollowupMessage("assistant","Thinking through your question…");
