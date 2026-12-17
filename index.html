@@ -2150,7 +2150,43 @@ footer nav.footer-links a:focus-visible {
 .edusow-home-page #toolkit .toolkit-grid{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
 .edusow-home-page .study-toolkit-promo{margin-top:8px}
 .edusow-home-page .home-feature-promo{margin-top:14px}
-</style></head>
+</style>
+<style>
+/* Homepage quick-access cards: one clean horizontal row */
+.edusow-home-page .home-feature-strip{
+  width:min(1240px,92%);margin:28px auto 34px;
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;
+  align-items:stretch;
+}
+.edusow-home-page .home-feature-card{
+  min-width:0;min-height:188px;padding:19px 17px;
+  display:flex;flex-direction:column;align-items:flex-start;gap:9px;
+  text-decoration:none;background:#fff;border:1px solid #dbeafe;border-radius:16px;
+  box-shadow:0 5px 18px rgba(30,64,175,.06);
+  transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
+}
+.edusow-home-page .home-feature-card:hover{
+  transform:translateY(-3px);border-color:#93c5fd;box-shadow:0 12px 25px rgba(30,64,175,.10);
+}
+.edusow-home-page .home-feature-icon{
+  width:42px;height:42px;display:grid;place-items:center;border-radius:12px;
+  background:#eff6ff;font-size:22px;
+}
+.edusow-home-page .home-feature-title{color:#172554;font-size:15px;font-weight:800;line-height:1.3}
+.edusow-home-page .home-feature-description{color:#64748b;font-size:12px;line-height:1.5}
+.edusow-home-page .home-feature-action{margin-top:auto;color:#2563eb;font-size:12px;font-weight:800}
+@media(max-width:900px){
+ .edusow-home-page .home-feature-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:560px){
+ .edusow-home-page .home-feature-strip{
+   display:flex;overflow-x:auto;scroll-snap-type:x mandatory;
+   gap:12px;padding:2px 2px 12px;width:92%;
+ }
+ .edusow-home-page .home-feature-card{flex:0 0 78%;min-height:176px;scroll-snap-align:start}
+}
+</style>
+</head>
 
 <body class="edusow-home-page">
 
@@ -2209,57 +2245,36 @@ footer nav.footer-links a:focus-visible {
         </div>
         <div class="hero-bottom-line"><span>LEARN AT YOUR PACE</span><span class="hero-bottom-divider"></span><span>BUILD BETTER HABITS</span><span class="hero-bottom-divider"></span><span>GROW EVERY DAY</span></div>
     </section>
-    <section class="study-together-promo" aria-labelledby="study-together-promo-title">
-  <div class="study-together-promo-copy">
-    <span class="promo-kicker">Learn with your friends</span>
-    <h2 id="study-together-promo-title">Study Together on EduSow</h2>
-    <p>Create a private study group, invite your friends, and share lessons, quizzes, flashcards and study materials in one place.</p>
-  </div>
-  <a href="study-together.html">Explore Study Together <span aria-hidden="true">↗</span></a>
-</section>
-
-<section class="learning-dashboard-promo" aria-labelledby="learning-dashboard-promo-title">
-  <a class="learning-dashboard-promo-link" href="learning-dashboard.html">
-    <span class="learning-dashboard-promo-icon" aria-hidden="true">🧠</span>
-    <span class="learning-dashboard-promo-copy">
-      <span class="learning-dashboard-promo-kicker">YOUR PERSONAL LEARNING SPACE</span>
-      <strong id="learning-dashboard-promo-title">My Learning Dashboard</strong>
-      <span>Keep your subjects, learning activity and study progress together in one place.</span>
-    </span>
-    <span class="learning-dashboard-promo-cta">Open dashboard <span aria-hidden="true">↗</span></span>
+<section class="home-feature-strip" aria-label="Explore EduSow">
+  <a class="home-feature-card" href="learning-dashboard.html">
+    <span class="home-feature-icon" aria-hidden="true">🧠</span>
+    <span class="home-feature-title">My Learning Dashboard</span>
+    <span class="home-feature-description">Keep your subjects and learning activity together.</span>
+    <span class="home-feature-action">Open dashboard ↗</span>
   </a>
-</section>
-
-<section class="learning-dashboard-promo study-toolkit-promo" aria-labelledby="study-toolkit-promo-title">
-  <a class="learning-dashboard-promo-link" href="study-toolkits.html">
-    <span class="learning-dashboard-promo-icon" aria-hidden="true">🧰</span>
-    <span class="learning-dashboard-promo-copy">
-      <strong id="study-toolkit-promo-title">Study Toolkits</strong>
-      <span>Open your study materials, AI lessons, notes, quizzes and flashcards in one place.</span>
-    </span>
-    <span class="learning-dashboard-promo-cta">Open toolkits <span aria-hidden="true">↗</span></span>
+  <a class="home-feature-card" href="study-toolkits.html">
+    <span class="home-feature-icon" aria-hidden="true">🧰</span>
+    <span class="home-feature-title">Study Toolkits</span>
+    <span class="home-feature-description">Use materials, AI explanations, notes, quizzes and flashcards.</span>
+    <span class="home-feature-action">Explore tools ↗</span>
   </a>
-</section>
-
-<section class="learning-dashboard-promo home-feature-promo" aria-labelledby="pomodoro-promo-title">
-  <a class="learning-dashboard-promo-link" href="study-pomodoro.html">
-    <span class="learning-dashboard-promo-icon" aria-hidden="true">🍅</span>
-    <span class="learning-dashboard-promo-copy">
-      <strong id="pomodoro-promo-title">Focus &amp; Pomodoro</strong>
-      <span>Start a focused study session, use the Pomodoro timer, and track your study progress.</span>
-    </span>
-    <span class="learning-dashboard-promo-cta">Start focusing <span aria-hidden="true">↗</span></span>
+  <a class="home-feature-card" href="learning-dashboard.html">
+    <span class="home-feature-icon" aria-hidden="true">📈</span>
+    <span class="home-feature-title">Progress Tracker</span>
+    <span class="home-feature-description">Review your subject progress and completed learning activity.</span>
+    <span class="home-feature-action">View progress ↗</span>
   </a>
-</section>
-
-<section class="learning-dashboard-promo home-feature-promo" aria-labelledby="timetable-promo-title">
-  <a class="learning-dashboard-promo-link" href="study-timetable.html">
-    <span class="learning-dashboard-promo-icon" aria-hidden="true">🗓️</span>
-    <span class="learning-dashboard-promo-copy">
-      <strong id="timetable-promo-title">Create a Study Timetable</strong>
-      <span>Build a flexible study plan with focused sessions and breaks.</span>
-    </span>
-    <span class="learning-dashboard-promo-cta">Make timetable <span aria-hidden="true">↗</span></span>
+  <a class="home-feature-card" href="study-timetable.html">
+    <span class="home-feature-icon" aria-hidden="true">🗓️</span>
+    <span class="home-feature-title">Timetable Maker</span>
+    <span class="home-feature-description">Build a practical study plan with focused sessions and breaks.</span>
+    <span class="home-feature-action">Make timetable ↗</span>
+  </a>
+  <a class="home-feature-card" href="study-together.html">
+    <span class="home-feature-icon" aria-hidden="true">👥</span>
+    <span class="home-feature-title">Study Groups</span>
+    <span class="home-feature-description">Create a private group, invite friends and learn together.</span>
+    <span class="home-feature-action">Explore groups ↗</span>
   </a>
 </section>
 
