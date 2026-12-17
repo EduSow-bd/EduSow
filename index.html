@@ -1043,6 +1043,12 @@ textarea {
 
 /* EXPLAIN MATERIALS — AI LESSON PRESENTATION */
 .explain-materials-launch { margin-top:18px; padding:20px; border:1px solid #bfdbfe; border-radius:18px; background:linear-gradient(135deg,#eff6ff,#f0f9ff); }
+.note-generator-launch{margin-top:18px;padding:20px;border:1px solid #bfdbfe;border-radius:18px;background:linear-gradient(135deg,#f8fbff,#eff6ff)}
+.note-generator-launch>p{color:#64748b;margin-top:6px}.generated-notes{margin-top:18px;padding:20px;border:1px solid var(--border);border-radius:16px;background:var(--surface)}
+.notes-output-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}.notes-content{color:var(--text);line-height:1.75}
+.notes-content h3{font-size:21px;margin:20px 0 8px;color:var(--primary-dark)}.notes-content h4{font-size:16px;margin:16px 0 6px}.notes-content p{white-space:pre-wrap;margin:7px 0}.notes-content ul{padding-left:22px;margin:8px 0 14px}.notes-content li{margin:5px 0}
+.notes-summary,.notes-key-terms{padding:14px 16px;border-radius:12px;background:var(--surface-soft);margin:12px 0}.notes-key-terms{border-left:3px solid var(--primary)}#notesPrintArea{display:none}
+@media print{body *{visibility:hidden!important}#notesPrintArea,#notesPrintArea *{visibility:visible!important}#notesPrintArea{display:block!important;position:absolute;top:0;left:0;width:100%;padding:18mm;background:#fff!important;color:#111!important;font-family:Arial,sans-serif}#notesPrintArea h1{font-size:24pt;margin:0 0 8mm}#notesPrintArea h2{font-size:16pt;margin:8mm 0 3mm}#notesPrintArea h3{font-size:13pt;margin:6mm 0 2mm}#notesPrintArea p,#notesPrintArea li{font-size:10.5pt;line-height:1.55;color:#111}#notesPrintArea ul{padding-left:7mm}@page{size:A4;margin:12mm}}
 .explain-materials-launch[hidden], .explain-presentation[hidden], .explain-materials-launch #explainMaterialsStatus[hidden] { display:none !important; }
 .explain-materials-launch h3 { color:#1e40af; margin-bottom:6px; font-size:20px; }
 .explain-materials-launch p { color:#64748b; font-size:14px; margin-bottom:12px; }
@@ -2237,6 +2243,7 @@ footer nav.footer-links a:focus-visible {
                 <span class="toolkit-icon">🎓</span><span class="toolkit-card-arrow">↗</span>
                 <h3>Explain Materials</h3><p>Turn PDFs and images into guided AI slide lessons, then ask follow-up questions about the exact material and slide you are studying.</p><span class="toolkit-link">Explore explanation <span>→</span></span>
             </a>
+            <a class="toolkit-card toolkit-green" href="#noteGenerator"><span class="toolkit-icon">▤</span><span class="toolkit-card-arrow">↗</span><h3>Note Generator</h3><p>Create clear, organized revision notes directly from your PDFs and images.</p><span class="toolkit-link">Generate notes <span>→</span></span></a>
             <a class="toolkit-card toolkit-purple" href="#materials">
                 <span class="toolkit-icon">✦</span><span class="toolkit-card-arrow">↗</span>
                 <h3>Quiz Generator</h3><p>Turn your notes into practice questions and test your understanding.</p><span class="toolkit-link">Create a quiz <span>→</span></span>
@@ -2381,6 +2388,16 @@ footer nav.footer-links a:focus-visible {
                             <p class="explain-followup-note">Your current lesson and selected language stay in context. Check important answers against your learning material.</p>
                         </section>
                     </div>
+
+                    <div id="noteGenerator" class="note-generator-launch">
+                        <h3>📝 Note Generator</h3><p>Generate organized, student-friendly revision notes directly from your selected PDF or images. No extraction step is needed.</p>
+                        <div class="ai-info" style="margin:12px 0;"><strong>Choose PDF pages for your notes</strong><label for="notePageRange" style="display:block;margin-top:8px;">Pages to analyse (leave as “all” for the entire PDF)<input id="notePageRange" class="study-page-range" type="text" value="all" placeholder="all or 1-5, 8, 10-12" autocomplete="off"></label><p id="notePageInfo" class="small-help">Page selection applies to PDFs. Selected images are always included.</p></div>
+                        <label for="noteOutputLanguage">Notes language<select id="noteOutputLanguage"><option value="Auto-detect">Auto-detect from material</option><option value="English">English</option><option value="Bengali">বাংলা (Bengali)</option><option value="Hindi">हिन्दी (Hindi)</option><option value="Arabic">العربية (Arabic)</option><option value="Spanish">Español (Spanish)</option><option value="French">Français (French)</option></select></label>
+                        <div class="button-row"><button type="button" id="generateNotesButton" onclick="generateStudyNotes()" disabled>✨ Generate Notes</button></div>
+                        <div id="notesStatus" class="status" hidden role="status" aria-live="polite"></div>
+                        <div id="generatedNotes" class="generated-notes" hidden><div class="notes-output-toolbar"><h3>Your AI-generated notes</h3><button type="button" class="secondary" onclick="saveNotesAsPDF()">↓ Save Notes as PDF</button></div><div id="generatedNotesContent" class="notes-content"></div></div>
+                    </div>
+                    <div id="notesPrintArea" aria-hidden="true"></div>
 
                 </div>
 
@@ -2841,6 +2858,8 @@ function setExplainMaterialsAvailable(available) {
             const launch = document.getElementById("explainMaterialsLaunch");
             const presentation = document.getElementById("explainPresentation");
             const button = document.getElementById("explainMaterialsButton");
+            const notesButton = document.getElementById("generateNotesButton");
+            if (notesButton) notesButton.disabled = !available;
             // Keep the feature visible before a file is selected; enable generation when a source file is selected.
             if (launch) launch.hidden = false;
             if (button) button.disabled = !available;
@@ -2882,7 +2901,7 @@ function getSelectedStudyFiles(){
  return selectedImageFiles.length?[...selectedImageFiles]:(selectedPDFFile?[selectedPDFFile]:[]);
 }
 function getPageRangeForAction(action){
- const id=(action==="explain"||action==="followup")?"explainPageRange":action==="quiz"?"quizPageRange":"flashcardPageRange";
+ const id=(action==="explain"||action==="followup")?"explainPageRange":action==="quiz"?"quizPageRange":action==="notes"?"notePageRange":"flashcardPageRange";
  return String(document.getElementById(id)?.value||"all").trim()||"all";
 }
 function parseSelectedPageNumbers(value,totalPages){
@@ -2933,7 +2952,7 @@ function syncPageRangeInputs(source){
 }
 document.querySelectorAll(".study-page-range").forEach(input=>input.addEventListener("input",()=>syncPageRangeInputs(input)));
 async function updatePdfPageInfo(file){
- const ids=["explainPageInfo","quizPageInfo","flashcardPageInfo"];
+ const ids=["explainPageInfo","quizPageInfo","flashcardPageInfo","notePageInfo"];
  if(!file||!(file.type==="application/pdf"||file.name.toLowerCase().endsWith(".pdf"))){
   ids.forEach(id=>{const el=document.getElementById(id);if(el)el.textContent="Page selection is available for PDFs. Selected images are always included.";});
   return;
@@ -3022,6 +3041,30 @@ async function invokeMultimodalStudy(action,extra={}){
   await removeUploadedStudyFiles();
  }
 }
+
+function setNotesStatus(message,isError=false){const status=document.getElementById("notesStatus");if(!status)return;status.hidden=false;status.textContent=message;status.style.background=isError?"#fef2f2":"#eff6ff";status.style.color=isError?"#b91c1c":"#1d4ed8";status.style.borderColor=isError?"#fecaca":"#bfdbfe";}
+function appendNoteText(parent,tag,text){const node=document.createElement(tag);node.textContent=String(text||"");parent.appendChild(node);return node;}
+function renderGeneratedNotes(data){
+ const output=document.getElementById("generatedNotes"),content=document.getElementById("generatedNotesContent"),printArea=document.getElementById("notesPrintArea");
+ if(!output||!content||!printArea)throw new Error("The notes display could not be loaded. Refresh and try again.");
+ content.replaceChildren();printArea.replaceChildren();appendNoteText(content,"h2",data.title||"Study Notes");
+ if(data.summary)appendNoteText(content,"p",data.summary).className="notes-summary";
+ if(Array.isArray(data.keyTerms)&&data.keyTerms.length){const box=document.createElement("div");box.className="notes-key-terms";appendNoteText(box,"h3","Key Terms");const list=document.createElement("ul");data.keyTerms.forEach(term=>appendNoteText(list,"li",term));box.appendChild(list);content.appendChild(box);}
+ data.sections.forEach((section,index)=>{appendNoteText(content,"h3",(index+1)+". "+section.heading);if(section.content)appendNoteText(content,"p",section.content);if(Array.isArray(section.bullets)&&section.bullets.length){const list=document.createElement("ul");section.bullets.forEach(item=>appendNoteText(list,"li",item));content.appendChild(list);}});
+ appendNoteText(printArea,"h1",data.title||"Study Notes");appendNoteText(printArea,"p","Generated by EduSow · "+new Date().toLocaleDateString());
+ const printable=content.cloneNode(true);printable.querySelectorAll("h3").forEach(h=>{const h2=document.createElement("h2");h2.textContent=h.textContent;h.replaceWith(h2);});printArea.appendChild(printable);output.hidden=false;
+}
+async function getSelectedNotePageRanges(){const files=getSelectedStudyFiles(),pdf=files.find(file=>file.type==="application/pdf"||file.name.toLowerCase().endsWith(".pdf"));if(!pdf)return [];const doc=await getSelectedPdfDocument(pdf);return parseSelectedPageNumbers(getPageRangeForAction("notes"),doc.getPageCount()).slice(0,1000).map(page=>page+1);}
+async function generateStudyNotes(){
+ const button=document.getElementById("generateNotesButton");if(!getSelectedStudyFiles().length){setNotesStatus("Please choose a PDF or image first.",true);return;}
+ button.disabled=true;button.textContent="⏳ Generating notes…";document.getElementById("generatedNotes").hidden=true;setNotesStatus("EduSow is reading your original material and preparing organized notes…");
+ try{const data=await invokeMultimodalStudy("notes",{outputLanguage:getSelectedOutputLanguage("noteOutputLanguage","noteCustomLanguage")||"Auto-detect"});if(!data||typeof data.title!=="string"||!Array.isArray(data.sections)||!data.sections.length)throw new Error("The AI returned incomplete notes. Please try again.");renderGeneratedNotes(data);setNotesStatus("Your notes are ready. Review them and save a PDF when you are ready.");
+  if(window.EduSowLearning?.recordLearningActivity){const pageRanges=await getSelectedNotePageRanges().catch(()=>[]);window.EduSowLearning.recordLearningActivity("note_generated",{title:"Notes: "+(selectedPDFFile?.name||"Study material"),pageRanges}).catch(e=>console.warn("Notes activity could not be saved:",e));}
+  document.getElementById("generatedNotes")?.scrollIntoView({behavior:"smooth",block:"start"});
+ }catch(error){console.error(error);setNotesStatus(error.message||"Could not generate notes. Please try again.",true);}
+ finally{button.disabled=!getSelectedStudyFiles().length;button.textContent="✨ Generate Notes";}
+}
+function saveNotesAsPDF(){if(document.getElementById("generatedNotes")?.hidden){setNotesStatus("Generate notes before saving a PDF.",true);return;}window.print();}
 
 async function generateMaterialExplanation(){
  const button=document.getElementById("explainMaterialsButton"),presentation=document.getElementById("explainPresentation");
