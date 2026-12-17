@@ -30,3 +30,8 @@ The `learning-dashboard.html` page uses `learning-system.js` to record completed
 The frontend and Study Together share the same Supabase anonymous-session storage key so the student's pseudonymous identity is consistent across both experiences. Learning records are protected by owner-scoped RLS policies. The dashboard includes a control to delete the current session's learning records.
 
 The Personal AI Learning Coach is deployed as the `learning-coach` Edge Function. Its source is in `supabase/functions/learning-coach/index.ts`. It requires the existing `GEMINI_API_KEY` Supabase secret and gateway JWT verification is enabled. The function receives a compact learning summary, recent mistakes, topic progress and the student's question; it does not query the database directly.
+
+
+## Note Generator
+
+The homepage calls the existing `multimodal-study` Edge Function with action `notes`. The function validates the student's session, reads the original uploaded PDF or images from the user's private `study-materials` storage path, sends them to the configured Gemini multimodal model, validates the structured note response, and removes temporary uploads. It uses the existing `GEMINI_API_KEY` secret; no AI key is exposed to the browser. The frontend offers browser print-to-PDF export so Unicode and Bangla text remain printable.
