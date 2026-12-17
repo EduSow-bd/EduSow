@@ -2811,7 +2811,7 @@ let selectedPagePdfCache = null;
  try{
   const saved=await window.EduSowLearning.downloadLearningSubjectFile(subjectId),subject=saved.subject;
   await removeUploadedStudyFiles();
-  selectedPDFFile=new File([saved.blob],subject.file_name,{type:"application/pdf"});selectedImageFiles=[];activeLearningSubject=subject;
+  selectedPDFFile=new File([saved.blob],subject.file_name,{type:"application/pdf"});selectedImageFiles=[];activeLearningSubject=subject;if(window.EduSowLearning?.setActiveSubjectContext)window.EduSowLearning.setActiveSubjectContext(subject,[]);
 generatedQuiz=[];completedQuizScore=null;setExplainMaterialsAvailable(true);
   selectedFileName.textContent="Selected saved subject: "+subject.name+" — "+subject.file_name;
   showStatus("uploadStatus","Saved PDF is ready. It will be sent directly to AI when you choose a study tool.",false);
