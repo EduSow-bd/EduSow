@@ -2144,7 +2144,13 @@ footer nav.footer-links a:focus-visible {
 </style>
   <link rel="stylesheet" href="theme.css?v=20261203e">
   <script src="theme.js?v=20261203f" defer></script>
-<style>.edusow-home-page #toolkit,.edusow-home-page #materials,.edusow-home-page #quiz,.edusow-home-page #flashcards{display:none!important}.edusow-home-page .study-toolkit-promo{margin-top:8px}</style></head>
+<style>
+.edusow-home-page #materials,.edusow-home-page #quiz,.edusow-home-page #flashcards,.edusow-home-page #timer{display:none!important}
+.edusow-home-page #toolkit .toolkit-card:nth-child(-n+5){display:none!important}
+.edusow-home-page #toolkit .toolkit-grid{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.edusow-home-page .study-toolkit-promo{margin-top:8px}
+.edusow-home-page .home-feature-promo{margin-top:14px}
+</style></head>
 
 <body class="edusow-home-page">
 
@@ -2158,12 +2164,10 @@ footer nav.footer-links a:focus-visible {
 
         <ul>
             <li><a href="#home">Home</a></li>
-       
-            <li><a href="study-toolkits.html#materials">Materials</a></li>
-            <li><a href="study-toolkits.html#quiz">Quiz</a></li>
-            <li><a href="study-toolkits.html#flashcards">Flashcards</a></li>
-            <li><a href="#timer">Pomodoro</a></li>
-            <li><a href="study-timetable.html">Timetable</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="contact.html">Contact</a></li>
+            <li><a href="privacy.html">Privacy Policy</a></li>
+            <li><a href="terms.html">Terms</a></li>
             <li><a href="study-together.html">Study Together</a></li>
             <li><a href="support.html">Support</a></li>
         </ul>
@@ -2234,6 +2238,28 @@ footer nav.footer-links a:focus-visible {
       <span>Open your study materials, AI lessons, notes, quizzes and flashcards in one place.</span>
     </span>
     <span class="learning-dashboard-promo-cta">Open toolkits <span aria-hidden="true">↗</span></span>
+  </a>
+</section>
+
+<section class="learning-dashboard-promo home-feature-promo" aria-labelledby="pomodoro-promo-title">
+  <a class="learning-dashboard-promo-link" href="study-pomodoro.html">
+    <span class="learning-dashboard-promo-icon" aria-hidden="true">🍅</span>
+    <span class="learning-dashboard-promo-copy">
+      <strong id="pomodoro-promo-title">Focus &amp; Pomodoro</strong>
+      <span>Start a focused study session, use the Pomodoro timer, and track your study progress.</span>
+    </span>
+    <span class="learning-dashboard-promo-cta">Start focusing <span aria-hidden="true">↗</span></span>
+  </a>
+</section>
+
+<section class="learning-dashboard-promo home-feature-promo" aria-labelledby="timetable-promo-title">
+  <a class="learning-dashboard-promo-link" href="study-timetable.html">
+    <span class="learning-dashboard-promo-icon" aria-hidden="true">🗓️</span>
+    <span class="learning-dashboard-promo-copy">
+      <strong id="timetable-promo-title">Create a Study Timetable</strong>
+      <span>Build a flexible study plan with focused sessions and breaks.</span>
+    </span>
+    <span class="learning-dashboard-promo-cta">Make timetable <span aria-hidden="true">↗</span></span>
   </a>
 </section>
 
